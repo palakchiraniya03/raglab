@@ -32,10 +32,11 @@ is deliberately minimal and its edge cases (for example ``twenty-first``, versio
 as ``2.0.1``, comma-separated lists without spaces, two-digit years, slash dates) are neither
 documented individually nor covered by tests.
 
-Stage B design item (not addressed here): :func:`combine` ranks ``not_checked`` below
-``supported``, so a ``supported`` pre-stage result combined with a pure-abstention post-stage
-result (``not_checked``) is reported as ``supported``. Decide in Stage B whether abstention
-should be handled specially when the two stages are merged.
+Merging stages: :func:`combine` (kept unchanged) ranks ``not_checked`` below ``supported``, so
+a ``supported`` pre-stage result combined with a pure-abstention post-stage result would be
+reported as ``supported``. :func:`merge_stages` is the abstention-aware merge intended for the
+response: the status describes the answer, so an unchecked answer is never reported as
+``supported`` on the strength of the question alone.
 
 This module imports only the standard library and performs no I/O.
 """
@@ -44,7 +45,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
-from typing import Dict, FrozenSet, Iterable, List, Literal, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, FrozenSet, Iterable, List, Literal, Optional, Sequence, Set, Tuple
 
 GroundingStatus = Literal["not_checked", "supported", "warning", "rejected"]
 Severity = Literal["info", "warning", "failure"]
@@ -487,10 +488,37 @@ def _is_present(kind: str, term: str, tokens: Iterable[str], numbers: Iterable[s
     return light_stem(term) in tokens
 
 
+_PAGE_REF = re.compile(r"page\s+(\S.*)", re.I)
+_FILE_EXTENSION = re.compile(r"[^.\s].*\.[A-Za-z0-9]{1,10}$")
+
+
+def _mask_references(text: str, references: Optional[Sequence[str]]) -> str:
+    """Blank out literal references (a filename, "Page 2") so they are not read as factual terms.
+
+    Each reference is matched whole and case-insensitively (runs of spaces match any whitespace)
+    and replaced by spaces of the same length, so offsets are unchanged. Only the exact string is
+    masked: a bare stem ("mars" for ``mars.txt``) or a different page number stays a normal term.
+    A ``Page N`` reference also matches the prompt's own form ``Page: N``; "Page 2" never masks
+    "Page 12".
+    """
+    if not references or not text:
+        return text
+    for ref in sorted({r for r in references if r and r.strip()}, key=len, reverse=True):
+        page = _PAGE_REF.fullmatch(ref.strip())
+        if page:
+            body = r"page(?:\s*:\s*|\s+)" + r"\s+".join(re.escape(w) for w in page.group(1).split())
+        else:
+            body = r"\s+".join(re.escape(w) for w in ref.split())
+        pattern = r"(?<![\w.\-])" + body + r"(?![\w\-])"
+        text = re.sub(pattern, lambda m: " " * len(m.group(0)), text, flags=re.I)
+    return text
+
+
 # ------------------------------------------------------------------- pre-stage
 
 
-def check_premise(question: Optional[str], evidence: EvidenceIndex) -> GroundingResult:
+def check_premise(question: Optional[str], evidence: EvidenceIndex,
+                  references: Optional[Sequence[str]] = None) -> GroundingResult:
     """Pre-generation check of a question's strong anchors against the evidence.
 
     * no evidence chunks            -> ``not_checked`` (the zero-retrieval path handles this)
@@ -502,6 +530,9 @@ def check_premise(question: Optional[str], evidence: EvidenceIndex) -> Grounding
     Pass an index over *all retrieved* chunks, not just the ones that will fit the prompt, so
     a name found only in a dropped chunk is not reported missing.
 
+    ``references`` are literal strings (filenames, "Page 2") that are masked in the question
+    before its anchors are extracted; see :func:`evidence_references`.
+
     Cannot detect: false premises built from common words or lower-case text, aliases
     (a question about "the Red Planet" yields absent anchors -> a false refusal), or wrong
     relations between entities that are all present.
@@ -510,7 +541,7 @@ def check_premise(question: Optional[str], evidence: EvidenceIndex) -> Grounding
         return GroundingResult("not_checked", "pre",
                                (Finding("no_evidence", "info", None, "No evidence chunks to check against."),))
 
-    strong = extract_anchors(question).strong()
+    strong = extract_anchors(_mask_references(question or "", references)).strong()
     if not strong:
         return GroundingResult("not_checked", "pre", (Finding(
             "premise_no_anchors", "info", None,
@@ -595,7 +626,8 @@ def _claim_sentences(answer: str, markers: Sequence[CitationMarker]) -> List[Opt
 
 
 def check_answer(answer: Optional[str], evidence: EvidenceIndex,
-                 n_sources: Optional[int] = None) -> GroundingResult:
+                 n_sources: Optional[int] = None,
+                 references: Optional[Sequence[str]] = None) -> GroundingResult:
     """Post-generation check of an answer against the evidence the model was given.
 
     ``evidence`` must be built from the selected chunks in prompt order, so that
@@ -612,6 +644,10 @@ def check_answer(answer: Optional[str], evidence: EvidenceIndex,
     ``supported`` means only that the checked terms are present; relations between them,
     and any claim made without a capitalised name, number or date, are not examined.
 
+    ``references`` are literal strings (filenames, "Page 2") that are masked in the answer before
+    anchors are extracted, so "According to notes.txt" is not an unsupported term. Metadata is
+    never evidence: only the chunk content is indexed.
+
     Special cases, returned before any of the checks above:
 
     * Empty answer: ``not_checked`` with an ``empty_answer`` finding.
@@ -627,9 +663,10 @@ def check_answer(answer: Optional[str], evidence: EvidenceIndex,
     if not text.strip():
         return GroundingResult("not_checked", "post",
                                (Finding("empty_answer", "info", None, "The answer is empty."),))
+    scan = _mask_references(text, references)   # same length as ``text``: offsets still line up
     if is_abstention(text) and not any(
             _is_present(kind, term, evidence.tokens, evidence.numbers)
-            for kind, term in extract_anchors(text).strong()):
+            for kind, term in extract_anchors(scan).strong()):
         # A refusal phrase and no evidence-backed named term: a pure abstention. It is reported as
         # "not_checked" (nothing was verified), not "supported".
         # Residual limitation: a claim about terms absent from the evidence, written next to a
@@ -650,7 +687,7 @@ def check_answer(answer: Optional[str], evidence: EvidenceIndex,
     if not citations.markers:
         findings.append(Finding("citation_missing", "warning", None, "The answer contains no [Source N] citation."))
 
-    anchors = extract_anchors(text)
+    anchors = extract_anchors(scan)
     for kind, term in anchors.strong():
         if not _is_present(kind, term, evidence.tokens, evidence.numbers):
             findings.append(Finding("answer_term_absent", "failure", term,
@@ -660,7 +697,7 @@ def check_answer(answer: Optional[str], evidence: EvidenceIndex,
             findings.append(Finding("answer_term_absent_weak", "warning", term,
                                     f"'{term}' in the answer does not appear in the retrieved text."))
 
-    claims = _claim_sentences(text, citations.markers)
+    claims = _claim_sentences(scan, citations.markers)
     seen: Set[Tuple[str, int, str]] = set()
     for marker, claim in zip(citations.markers, claims):
         cited = [i for i in marker.indices if 1 <= i <= min(n, evidence.n_chunks)]
@@ -706,3 +743,120 @@ def combine(pre: Optional[GroundingResult], post: Optional[GroundingResult]) -> 
         return pre
     decisive = pre if _STATUS_RANK[pre.status] > _STATUS_RANK[post.status] else post
     return GroundingResult(decisive.status, decisive.stage, pre.findings + post.findings, post.citations)
+
+
+# ------------------------------------------------------------ evidence text (B2)
+
+_CONTROL_RUNS = re.compile(r"[\s\x00-\x1f\x7f]+")
+
+
+def _single_line(value: Any) -> str:
+    """A metadata value as one trimmed line ("" for None, booleans or blanks)."""
+    if value is None or isinstance(value, bool):
+        return ""
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return _CONTROL_RUNS.sub(" ", str(value)).strip()
+
+
+def _chunk_parts(chunk: Any) -> Tuple[Any, Any, Any]:
+    """(text, filename, page) of a retrieval dict or object; None for anything missing."""
+    if chunk is None:
+        return None, None, None
+    if hasattr(chunk, "get"):
+        text, metadata = chunk.get("text"), chunk.get("metadata")
+    else:
+        text, metadata = getattr(chunk, "text", None), getattr(chunk, "metadata", None)
+    if not hasattr(metadata, "get"):
+        return text, None, None
+    return text, metadata.get("filename"), metadata.get("page")
+
+
+def evidence_texts(chunks: Sequence[Any]) -> List[str]:
+    """Factual evidence per chunk, in order, ready for :func:`build_evidence_index`.
+
+    Only the chunk *content* is evidence. Filename and page are metadata: they identify the
+    source but are not a statement of fact, so they are never indexed. (A document stored as
+    ``mars-mission.txt`` that never mentions Mars must not support a claim about Mars, and a page
+    number must not support an unrelated number.) A chunk with no content therefore indexes
+    to ``""``.
+
+    Each chunk is a mapping or an object with ``text`` and ``metadata``. Missing attributes and
+    ``None`` chunks give ``""``; positions are preserved so ``[Source N]`` numbering is unchanged.
+    The content is untrusted data and is returned verbatim (``None`` becomes empty).
+    """
+    return ["" if text is None else str(text) for text, _, _ in map(_chunk_parts, chunks)]
+
+
+def evidence_references(chunks: Sequence[Any]) -> List[str]:
+    """Literal source references the model was shown: each filename and each ``Page N``.
+
+    Only a filename that carries an extension (``notes.txt``, ``mars-notes.pdf``) is a reference.
+    A bare name such as ``Mars`` would be indistinguishable from the factual term, so it is not
+    masked. A name that is only an extension (``.env``) or ends with a dot is not one either.
+
+    Pass the result as ``references`` to :func:`check_premise` / :func:`check_answer`, which mask
+    these exact strings so an answer such as "According to notes.txt, page 2 ..." is not
+    penalised for naming the file or page it was given. Metadata is flattened to one line, so it
+    cannot add lines or terms of its own. The list is de-duplicated and keeps first-seen order.
+    A different page number, or only the file's stem, is not masked and is checked as usual.
+    """
+    out: List[str] = []
+    for chunk in chunks:
+        _, filename, page = _chunk_parts(chunk)
+        name = _single_line(filename)
+        pg = _single_line(page)
+        for ref in (name if _FILE_EXTENSION.fullmatch(name) else "", f"Page {pg}" if pg else ""):
+            if ref and ref not in out:
+                out.append(ref)
+    return out
+
+
+# ------------------------------------------------------------------ merging (B2)
+
+
+def has_abstention(result: Optional[GroundingResult]) -> bool:
+    """True if ``result`` carries the ``abstention`` finding (the answer declined to answer)."""
+    return result is not None and any(f.code == "abstention" for f in result.findings)
+
+
+def merge_stages(pre: Optional[GroundingResult], post: Optional[GroundingResult]) -> GroundingResult:
+    """Merge the pre- and post-stage results into the one result reported for a response.
+
+    The status describes the *answer*. Rules, in order:
+
+    1. Neither stage: ``not_checked``. Only one stage: that result, unchanged.
+    2. ``pre`` must have stage ``"pre"`` and ``post`` stage ``"post"``; otherwise ``ValueError``
+       (a caller mistake, not a data condition).
+    3. Post is a pure abstention: ``not_checked`` (stage ``post``). The answer makes no claim, so
+       it is neither supported nor unsupported; the pre-stage findings are kept for transparency.
+    4. Post is ``not_checked`` for another reason (empty answer, no evidence): the answer was not
+       examined. If the pre-stage found a problem (``warning`` / ``rejected``) that result stands
+       (stage ``pre``); otherwise ``not_checked``.
+    5. Post was checked: the more severe status wins; ``pre`` is decisive only when strictly more
+       severe. A premise problem with a faithful answer therefore stays visible (conflicting
+       stages resolve to the worse one, and every finding is kept).
+
+    Findings are ``pre`` then ``post``, never deduplicated. Citation information comes from
+    ``post``. :func:`combine` is unchanged and does not apply rules 3-4.
+    """
+    if pre is None and post is None:
+        return GroundingResult("not_checked", "pre")
+    if pre is not None and pre.stage != "pre":
+        raise ValueError(f"pre-stage result has stage {pre.stage!r}, expected 'pre'")
+    if post is not None and post.stage != "post":
+        raise ValueError(f"post-stage result has stage {post.stage!r}, expected 'post'")
+    if pre is None:
+        return post  # type: ignore[return-value]
+    if post is None:
+        return pre
+
+    findings = pre.findings + post.findings
+    if has_abstention(post):
+        return GroundingResult("not_checked", "post", findings, post.citations)
+    if post.status == "not_checked":
+        if _STATUS_RANK[pre.status] >= _STATUS_RANK["warning"]:
+            return GroundingResult(pre.status, "pre", findings, post.citations)
+        return GroundingResult("not_checked", "post", findings, post.citations)
+    decisive = pre if _STATUS_RANK[pre.status] > _STATUS_RANK[post.status] else post
+    return GroundingResult(decisive.status, decisive.stage, findings, post.citations)
