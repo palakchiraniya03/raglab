@@ -24,6 +24,38 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
+    - name: Check that the optional reranker package is NOT installed
+      run: python -c "import importlib.util, sys; sys.exit(1 if importlib.util.find_spec('fastembed') else 0)"
+
+    - name: Run backend tests
+      working-directory: ./backend
+      run: |
+        pytest tests/
+
+  # Same test suite with the optional reranker package installed (requirements-rerank.txt).
+  # The tests never download or load the real model; this checks that the optional
+  # install resolves and that nothing breaks when FastEmbed is present.
+  test-backend-reranker:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+        cache-dependency-path: backend/requirements*.txt
+
+    - name: Install dependencies (with optional reranker)
+      working-directory: ./backend
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements-rerank.txt
+
+    - name: Check that FastEmbed is installed
+      run: python -c "import importlib.metadata as m; print('fastembed', m.version('fastembed'))"
+
     - name: Run backend tests
       working-directory: ./backend
       run: |
@@ -44,6 +76,10 @@ jobs:
     - name: Install dependencies
       working-directory: ./frontend
       run: npm ci
+
+    - name: Lint frontend
+      working-directory: ./frontend
+      run: npm run lint
 
     - name: Build frontend
       working-directory: ./frontend
