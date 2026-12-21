@@ -186,7 +186,7 @@ const getRelevantPassage = (chunk: string, query: string) => {
     if (termsFound === 0) score -= 500
     if (windowNorm.includes(phrase)) score += 1000
 
-    const codePatterns = ['np.', 'nx.', 'def ', 'return ', 'toarray', '=', '_', '{', '}', '[', ']', 'Î»', 'diag', 'matrix', 'import ']
+    const codePatterns = ['np.', 'nx.', 'def ', 'return ', 'toarray', '=', '_', '{', '}', '[', ']', 'λ', 'diag', 'matrix', 'import ']
     const lowerWindowOrig = windowOrig.toLowerCase()
     for (const pat of codePatterns) {
       score -= (lowerWindowOrig.split(pat).length - 1) * 3
@@ -314,7 +314,7 @@ function RetrievalInspector({ query, sources }: { query: string, sources: Retrie
              {sources.map((src, idx) => (
                <div key={idx} className="flex flex-col">
                   <div className="text-gray-300 font-medium mb-3">
-                    {src.metadata.filename} {src.metadata.page !== null ? `Â· Page ${src.metadata.page}` : ''} Â· Chunk {src.metadata.chunk_index}
+                    {src.metadata.filename} {src.metadata.page !== null ? `· Page ${src.metadata.page}` : ''} · Chunk {src.metadata.chunk_index}
                   </div>
                   <div className="font-mono text-[12.5px] flex flex-col gap-1.5">
                     <div className="flex justify-between max-w-[280px]">
@@ -334,7 +334,7 @@ function RetrievalInspector({ query, sources }: { query: string, sources: Retrie
                       <span>0.500</span>
                     </div>
                     <div className="mt-1 text-emerald-500/80">
-                      {src.selected !== false ? 'âœ“ Selected' : 'âœ— Dropped'}
+                      {src.selected !== false ? '✓ Selected' : '✗ Dropped'}
                     </div>
                   </div>
                </div>
