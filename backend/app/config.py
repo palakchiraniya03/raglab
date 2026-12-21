@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     OLLAMA_TIMEOUT: float = 120.0
     RETRIEVAL_SCORE_THRESHOLD: float = 0.50
     RAG_MAX_CONTEXT_CHUNKS: int = 3
+
+    # Ingestion limits
+    MAX_UPLOAD_BYTES: int = 25 * 1024 * 1024  # largest accepted upload (HTTP 413 above this)
+    MAX_CHUNK_SIZE: int = 8000                # largest accepted chunk_size, in characters
     LEXICAL_BOOST_WEIGHT: float = 0.07
 
     # Retrieval strategy: "dense" (Qdrant vector search, the default) or

@@ -1,5 +1,8 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, status
+import asyncio
+import contextlib
 import hashlib
+import logging
 import os
 from typing import Optional
 
@@ -14,6 +17,9 @@ from qdrant_client.http.models import PointStruct
 from app.config import settings
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+logger = logging.getLogger(__name__)
+
+_READ_BLOCK_BYTES = 1024 * 1024
 
 
 def _sync_bm25(operation, *args) -> None:
@@ -24,6 +30,106 @@ def _sync_bm25(operation, *args) -> None:
         print(f"BM25 sync failed (dense index unaffected): {e}")
 
 SUPPORTED_EXTENSIONS = {".pdf", ".txt", ".md", ".docx"}
+
+
+def _validate_chunk_params(chunk_size: int, chunk_overlap: int) -> None:
+    """Reject chunking parameters that cannot produce sensible chunks (HTTP 400)."""
+    max_size = settings.MAX_CHUNK_SIZE
+    if chunk_size < 1 or chunk_size > max_size:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"chunk_size must be between 1 and {max_size} characters (got {chunk_size})",
+        )
+    if chunk_overlap < 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"chunk_overlap must be 0 or greater (got {chunk_overlap})",
+        )
+    if chunk_overlap >= chunk_size:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"chunk_overlap ({chunk_overlap}) must be less than chunk_size ({chunk_size})",
+        )
+
+
+async def _read_upload_limited(file: UploadFile, max_bytes: int) -> bytes:
+    """Read an upload in blocks, stopping as soon as it exceeds ``max_bytes``.
+
+    An oversized upload is never held in memory beyond one block past the limit.
+    Raises HTTP 413 when the limit is exceeded and HTTP 500 if the file cannot be read.
+    """
+    buffer = bytearray()
+    try:
+        while True:
+            block = await file.read(_READ_BLOCK_BYTES)
+            if not block:
+                break
+            buffer.extend(block)
+            if len(buffer) > max_bytes:
+                break
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to read file")
+    finally:
+        try:
+            await file.close()
+        except Exception:
+            pass
+
+    if len(buffer) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File is too large. The maximum upload size is {max_bytes} bytes "
+                   f"({max_bytes / (1024 * 1024):.0f} MB).",
+        )
+    return bytes(buffer)
+
+
+# Per-document locks. Embedding takes seconds, during which other requests run, so two
+# uploads of the same new document could otherwise both pass the duplicate lookup, and
+# the failing one's cleanup could delete the copy the other one wrote. The lock is
+# per process, which is sufficient here: embedded Qdrant holds an exclusive lock on its
+# data folder and the BM25 index lives in process memory, so one process is the only
+# supported deployment. Each entry is [lock, number of requests waiting for or holding it].
+_document_locks: dict = {}
+
+
+@contextlib.asynccontextmanager
+async def _document_lock(document_id: str):
+    """Serialize ingestion of one document id; different documents stay parallel.
+
+    The request registers itself in the registry *before* its first ``await``, and
+    deregisters in ``finally`` (which also runs on cancellation). An entry is removed
+    only when no request is waiting for or holding it, so a lock in use can never be
+    dropped and recreated underneath a waiter. asyncio runs one task at a time, and
+    there is no ``await`` between the registry reads and writes, so the counting needs
+    no further locking.
+    """
+    entry = _document_locks.get(document_id)
+    if entry is None:
+        entry = _document_locks[document_id] = [asyncio.Lock(), 0]
+    entry[1] += 1
+    try:
+        async with entry[0]:
+            yield
+    finally:
+        entry[1] -= 1
+        if entry[1] == 0 and _document_locks.get(document_id) is entry:
+            del _document_locks[document_id]
+
+
+def _cleanup_failed_ingest(document_id: str) -> None:
+    """Best-effort removal of what a failed ingest of ``document_id`` may have written.
+
+    Only call this when this request owns the document, i.e. the duplicate lookup
+    confirmed that it was not indexed before the request started; otherwise the
+    delete could remove a valid, previously indexed copy.
+    Failures are logged and never replace the original error.
+    """
+    try:
+        delete_document(document_id)
+    except Exception as e:
+        logger.error("Cleanup of dense index for document %s failed: %s", document_id, e)
+    _sync_bm25(bm25_store.remove_document, document_id)
 
 @router.get("", response_model=list[DocumentItem])
 @router.get("/", response_model=list[DocumentItem], include_in_schema=False)
@@ -49,10 +155,9 @@ async def ingest_document(
             detail=f"Unsupported file type. Supported types: {', '.join(SUPPORTED_EXTENSIONS)}"
         )
 
-    try:
-        content = await file.read()
-    except Exception:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to read file")
+    _validate_chunk_params(chunk_size, chunk_overlap)
+
+    content = await _read_upload_limited(file, settings.MAX_UPLOAD_BYTES)
 
     if not content:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File is empty")
@@ -60,7 +165,23 @@ async def ingest_document(
     # Generate stable document_id using SHA-256 hash of file content
     document_id = hashlib.sha256(content).hexdigest()
 
-    # Check if already indexed
+    async with _document_lock(document_id):
+        return await _ingest_content(file, ext, content, document_id, chunk_size, chunk_overlap)
+
+
+async def _ingest_content(
+    file: UploadFile,
+    ext: str,
+    content: bytes,
+    document_id: str,
+    chunk_size: int,
+    chunk_overlap: int,
+) -> IngestResponse:
+    """Index one document. Runs while holding the lock for ``document_id``."""
+    # Check if already indexed. ``confirmed_new`` becomes True only when the lookup
+    # succeeded and found nothing: only then does this request own whatever it writes,
+    # and only then may a failed ingest clean up after itself.
+    confirmed_new = False
     try:
         existing_doc = get_document_info(document_id)
         if existing_doc:
@@ -88,8 +209,9 @@ async def ingest_document(
                 chunks=[],
                 already_indexed=True
             )
+        confirmed_new = True
     except VectorStorageError:
-        pass  # proceed if checking fails
+        pass  # proceed if checking fails; ownership of the document is then unknown
 
     # Parse document
     try:
@@ -112,9 +234,14 @@ async def ingest_document(
         if not page_text.strip():
             continue
 
-        page_chunks = chunk_text(page_text, chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+        try:
+            page_chunks = chunk_text(page_text, chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+        except ValueError as e:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
         for text, start, end in page_chunks:
+            if not text.strip():
+                continue  # nothing to embed; skipped before an index is assigned
             chunks_response.append(
                 ChunkResponse(
                     text=text,
@@ -147,6 +274,12 @@ async def ingest_document(
         dimension = len(first_embedding)
     except EmbeddingError as e:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e))
+    except Exception:
+        logger.exception("Unexpected embedding failure at chunk %s", chunks_response[0].metadata.chunk_index)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Embedding failed at chunk {chunks_response[0].metadata.chunk_index} (unexpected error; see server logs).",
+        )
 
     # Initialize collection based on detected dimension
     try:
@@ -180,6 +313,12 @@ async def ingest_document(
             vec = await embed_text(cr.text)
         except EmbeddingError as e:
             raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"Embedding failed at chunk {cr.metadata.chunk_index}: {str(e)}")
+        except Exception:
+            logger.exception("Unexpected embedding failure at chunk %s", cr.metadata.chunk_index)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Embedding failed at chunk {cr.metadata.chunk_index} (unexpected error; see server logs).",
+            )
 
         payload_dict = cr.metadata.model_dump()
         payload_dict["text"] = cr.text
@@ -196,6 +335,14 @@ async def ingest_document(
     try:
         upsert_points(points_to_upsert)
     except VectorStorageError as e:
+        if confirmed_new:
+            _cleanup_failed_ingest(document_id)
+        else:
+            logger.warning(
+                "Upsert failed for document %s, but its prior existence could not be established; "
+                "skipping cleanup so an existing document is not deleted.",
+                document_id,
+            )
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
     # Keep the BM25 lexical index in sync with Qdrant. Chunk ids are the Qdrant
