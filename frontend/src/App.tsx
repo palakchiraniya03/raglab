@@ -901,6 +901,7 @@ function App() {
   // Ingestion state
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
+  const uploadInFlight = useRef(false) // blocks a second submit before React re-renders
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<IngestionResponse | null>(null)
   const [documents, setDocuments] = useState<DocumentItem[]>([])
@@ -1028,15 +1029,20 @@ function App() {
   }, [activeSession?.messages])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setFile(e.target.files[0])
+    const selected = e.target.files && e.target.files.length > 0 ? e.target.files[0] : null
+    if (selected) {
+      setFile(selected)
       setError(null)
       setResult(null)
     }
+    // Clear the input so choosing the same file again still fires onChange
+    // (browsers do not fire it when the selection is unchanged).
+    e.target.value = ''
   }
 
   const handleUpload = async () => {
-    if (!file) return
+    if (!file || uploadInFlight.current) return
+    uploadInFlight.current = true
 
     setUploading(true)
     setError(null)
@@ -1046,23 +1052,44 @@ function App() {
     formData.append('file', file)
 
     try {
-      const res = await fetch('http://localhost:8000/api/documents/ingest', {
-        method: 'POST',
-        body: formData,
-      })
+      let res: Response
+      try {
+        res = await fetch('http://localhost:8000/api/documents/ingest', {
+          method: 'POST',
+          body: formData,
+        })
+      } catch (err) {
+        console.error('Upload request failed', err)
+        setError('Could not reach the RAGLab backend at http://localhost:8000. Make sure it is running, then try again.')
+        return
+      }
 
       if (!res.ok) {
         const errData = await res.json().catch(() => null)
-        throw new Error(errData?.detail || `Upload failed with status ${res.status}`)
+        const detail = typeof errData?.detail === 'string'
+          ? errData.detail
+          : Array.isArray(errData?.detail)
+            ? errData.detail.map((d: { msg?: string }) => d?.msg).filter(Boolean).join('; ')
+            : ''
+        console.error('Upload rejected by the backend', res.status, errData)
+        setError(
+          detail ||
+            (res.status >= 500
+              ? `The backend failed while indexing the file (HTTP ${res.status}). Check the backend terminal for details.`
+              : `The upload was rejected (HTTP ${res.status}).`)
+        )
+        return
       }
 
       const data: IngestionResponse = await res.json()
       setResult(data)
       setFile(null)
       fetchDocuments()
-    } catch (err: any) {
-      setError(err.message || 'An unexpected error occurred during upload.')
+    } catch (err) {
+      console.error('Unexpected upload error', err)
+      setError(`Unexpected error while uploading: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
+      uploadInFlight.current = false
       setUploading(false)
     }
   }
@@ -1267,6 +1294,20 @@ function App() {
                <div className="px-3 py-3 rounded-lg bg-[#212121] border border-white/10 mb-2 flex items-center gap-3">
                   <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
                   <span className="text-[13px] text-gray-300">Indexing...</span>
+               </div>
+             )}
+
+             {result && !uploading && (
+               <div
+                 role="status"
+                 className={`px-3 py-3 rounded-lg border mb-2 flex items-start gap-2 ${result.already_indexed ? 'bg-amber-900/20 border-amber-900/30' : 'bg-emerald-900/20 border-emerald-900/30'}`}
+               >
+                  <CheckCircle className={`w-4 h-4 shrink-0 mt-0.5 ${result.already_indexed ? 'text-amber-500' : 'text-emerald-500'}`} />
+                  <span className={`text-[13px] leading-tight break-words min-w-0 ${result.already_indexed ? 'text-amber-400' : 'text-emerald-400'}`}>
+                    {result.already_indexed
+                      ? `Already indexed: ${result.filename}`
+                      : `Indexed ${result.filename} (${result.total_chunks} ${result.total_chunks === 1 ? 'chunk' : 'chunks'})`}
+                  </span>
                </div>
              )}
 
