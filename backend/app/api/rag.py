@@ -1,10 +1,14 @@
 import hashlib
+import logging
 import time
 from fastapi import APIRouter, HTTPException, status
-from app.schemas import RetrievalRequest, RAGResponse, RetrievalResult, ReproducibilityInfo
+from app.schemas import RetrievalRequest, RAGResponse, RetrievalResult, ReproducibilityInfo, GroundingInfo
 from app.services.retrieval import search_chunks, RetrievalError
 from app.services.generation import generate_text, GenerationError
 from app.services.activity_log import log_activity
+from app.services.grounding_adapter import build_grounding_info
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/rag", tags=["rag"])
 
@@ -144,21 +148,40 @@ async def ask_question(request: RetrievalRequest):
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Unexpected generation error: {str(e)}")
 
+    # 5b. Grounding (term-presence checks; never changes the answer, fails open).
+    # Applies to the "ask" prompt only. The premise check sees every retrieved chunk (before the
+    # context limit), the answer check only the chunks shown to the model, in prompt order.
+    grounding = None
+    grounding_mode = getattr(settings, "GROUNDING_MODE", "off")
+    if request.operation != "compare" and grounding_mode != "off":
+        try:
+            grounding = build_grounding_info(grounding_mode, request.query, retrieved_chunks, sources, answer)
+        except Exception:
+            logger.warning("Grounding could not be run; continuing without it.", exc_info=True)
+    if not isinstance(grounding, GroundingInfo):
+        grounding = None  # anything but a real result (including None) is ignored
+
     # 6. Return response
     prompt_hash = hashlib.sha256(prompt.encode('utf-8')).hexdigest()
     
+    activity_details = {
+        "query": request.query,
+        "top_k": request.top_k,
+        "retrieval_strategy": retrieval_strategy,
+        "selected_source_count": len(sources),
+        "answer_generated": True,
+        "prompt_hash": prompt_hash
+    }
+    if grounding is not None:
+        activity_details["grounding_mode"] = grounding.mode
+        activity_details["grounding_status"] = grounding.status
+        activity_details["grounding_stage"] = grounding.stage
+
     try:
         log_activity(
             event_type="QUERY",
             document_id=None,
-            details={
-                "query": request.query,
-                "top_k": request.top_k,
-                "retrieval_strategy": retrieval_strategy,
-                "selected_source_count": len(sources),
-                "answer_generated": True,
-                "prompt_hash": prompt_hash
-            }
+            details=activity_details
         )
     except Exception as e:
         print(f"Audit log failed: {e}")
@@ -177,4 +200,5 @@ async def ask_question(request: RetrievalRequest):
         retrieval_note=retrieval_note,
         retrieval_latency=retrieval_latency,
         rerank_latency=rerank_latency,
+        grounding=grounding,
     )

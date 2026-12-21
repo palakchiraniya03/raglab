@@ -205,7 +205,7 @@ def test_endpoint_response_has_all_existing_keys_and_a_null_grounding(mock_searc
     data = response.json()
     assert PRE_B1_RESPONSE_KEYS <= set(data)
     assert set(data) == PRE_B1_RESPONSE_KEYS | {"grounding"}
-    assert data["grounding"] is None            # B1 does not integrate grounding
+    assert data["grounding"]["mode"] == "warn" and data["grounding"]["status"] == "supported"   # wired in B3
     assert data["answer"] == "The Laplacian matrix is L = D - A. [Source 1]"
     assert data["sources"][0]["text"] == CHUNK["text"]
     mock_generate.assert_awaited_once()

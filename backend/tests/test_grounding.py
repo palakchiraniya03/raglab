@@ -68,12 +68,22 @@ def test_public_functions_take_no_scores():
             assert "score" not in name, (fn.__name__, name)
 
 
-def test_application_does_not_import_grounding_yet():
+def test_only_the_grounding_adapter_imports_the_grounding_module():
     app_dir = Path(g.__file__).resolve().parent.parent
+    importers = set()
     for path in app_dir.rglob("*.py"):
         if path.name == "grounding.py":
             continue
-        assert "services.grounding" not in path.read_text(encoding="utf-8", errors="ignore"), path
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="ignore"))
+        for node in ast.walk(tree):
+            names = []
+            if isinstance(node, ast.ImportFrom):
+                names = [node.module or ""] + [f"{node.module}.{a.name}" for a in node.names]
+            elif isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            if any(n == "app.services.grounding" or n.startswith("app.services.grounding.") for n in names):
+                importers.add(path.name)
+    assert importers == {"grounding_adapter.py"}, importers
 
 
 # ------------------------------------------------------------ normalisation
