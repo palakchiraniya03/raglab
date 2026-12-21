@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 class ChunkMetadata(BaseModel):
     document_id: str
@@ -36,6 +36,8 @@ class RetrievalRequest(BaseModel):
     top_k: int = 5
     document_id: Optional[str] = None
     operation: str = "ask"
+    # None = use the configured default (settings.RETRIEVAL_STRATEGY)
+    strategy: Optional[Literal["dense", "hybrid"]] = None
 
 class RetrievalResult(BaseModel):
     text: str
@@ -44,11 +46,18 @@ class RetrievalResult(BaseModel):
     lexical_boost: Optional[float] = None
     final_score: Optional[float] = None
     selected: Optional[bool] = None
+    # Hybrid-only diagnostics (None for dense results)
+    dense_rank: Optional[int] = None
+    bm25_rank: Optional[int] = None
+    bm25_score: Optional[float] = None
+    rrf_score: Optional[float] = None
     metadata: dict
 
 class RetrievalResponse(BaseModel):
     query: str
     results: List[RetrievalResult]
+    retrieval_strategy: Optional[str] = None
+    retrieval_note: Optional[str] = None
 
 class GenerationRequest(BaseModel):
     prompt: str
@@ -65,6 +74,10 @@ class RAGResponse(BaseModel):
     answer: str
     sources: List[RetrievalResult]
     reproducibility: Optional[ReproducibilityInfo] = None
+    # Strategy actually used (may be "dense" if hybrid was requested but BM25 was unavailable)
+    retrieval_strategy: Optional[str] = None
+    retrieval_note: Optional[str] = None
+    retrieval_latency: Optional[float] = None  # seconds spent in retrieval
 
 
 class ChunkEvalInfo(BaseModel):
@@ -93,6 +106,8 @@ class EvaluationCaseResult(BaseModel):
     mrr: Optional[float] = None
     reproducibility: Optional[ReproducibilityInfo] = None
     retrieved_chunks_info: Optional[List[ChunkEvalInfo]] = None
+    retrieval_strategy: Optional[str] = None
+    retrieval_latency: Optional[float] = None  # seconds; `latency` is end-to-end
 
 class EvaluationSummary(BaseModel):
     total_questions: int
@@ -105,6 +120,8 @@ class EvaluationSummary(BaseModel):
     avg_precision_at_k: float = 0.0
     avg_mrr: float = 0.0
     retrieval_hit_rate: float = 0.0
+    retrieval_strategy: Optional[str] = None
+    average_retrieval_latency: Optional[float] = None  # `average_latency` is end-to-end
 
 class EvaluationResponse(BaseModel):
     summary: EvaluationSummary

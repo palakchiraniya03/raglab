@@ -1,3 +1,5 @@
+from typing import Literal, Optional
+
 from fastapi import APIRouter
 from app.schemas import EvaluationResponse
 from app.services.evaluation import run_evaluation
@@ -5,5 +7,6 @@ from app.services.evaluation import run_evaluation
 router = APIRouter(prefix="/evaluation", tags=["evaluation"])
 
 @router.post("/run", response_model=EvaluationResponse)
-async def evaluate_rag():
-    return await run_evaluation()
+async def evaluate_rag(strategy: Optional[Literal["dense", "hybrid"]] = None):
+    """Run the benchmark. `?strategy=dense|hybrid`; omitted = configured default."""
+    return await run_evaluation(strategy=strategy)

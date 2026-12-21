@@ -1,4 +1,5 @@
 import hashlib
+import time
 from fastapi import APIRouter, HTTPException, status
 from app.schemas import RetrievalRequest, RAGResponse, RetrievalResult, ReproducibilityInfo
 from app.services.retrieval import search_chunks, RetrievalError
@@ -15,13 +16,24 @@ async def ask_question(request: RetrievalRequest):
     if request.top_k <= 0:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="top_k must be a positive integer")
 
-    # 1. Retrieve chunks
+    # 1. Retrieve chunks (strategy is only passed when explicitly requested)
+    search_kwargs = dict(query=request.query, top_k=request.top_k, document_id=request.document_id)
+    if request.strategy is not None:
+        search_kwargs["strategy"] = request.strategy
+    retrieval_start = time.perf_counter()
     try:
-        retrieved_chunks = await search_chunks(query=request.query, top_k=request.top_k, document_id=request.document_id)
+        retrieved_chunks = await search_chunks(**search_kwargs)
     except RetrievalError as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Retrieval failed: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Unexpected retrieval error: {str(e)}")
+    retrieval_latency = time.perf_counter() - retrieval_start
+
+    from app.config import settings
+    retrieval_strategy = getattr(
+        retrieved_chunks, "strategy", request.strategy or settings.RETRIEVAL_STRATEGY
+    )
+    retrieval_note = getattr(retrieved_chunks, "note", None)
 
     # Format sources
     sources = []
@@ -34,12 +46,15 @@ async def ask_question(request: RetrievalRequest):
                 lexical_boost=chunk.get("lexical_boost"),
                 final_score=chunk.get("final_score"),
                 selected=chunk.get("selected"),
+                dense_rank=chunk.get("dense_rank"),
+                bm25_rank=chunk.get("bm25_rank"),
+                bm25_score=chunk.get("bm25_score"),
+                rrf_score=chunk.get("rrf_score"),
                 metadata=chunk["metadata"]
             )
         )
-        
+
     # Limit context chunks
-    from app.config import settings
     sources = sources[:settings.RAG_MAX_CONTEXT_CHUNKS]
 
     # Attach retrieved sources to request object if a sink is provided (used by evaluation across timeouts)
@@ -50,7 +65,10 @@ async def ask_question(request: RetrievalRequest):
     if not sources:
         return RAGResponse(
             answer="I'm sorry, but I could not find any relevant information in the provided documents to answer your question.",
-            sources=[]
+            sources=[],
+            retrieval_strategy=retrieval_strategy,
+            retrieval_note=retrieval_note,
+            retrieval_latency=retrieval_latency,
         )
 
     # 3. Build context string
@@ -131,6 +149,7 @@ async def ask_question(request: RetrievalRequest):
             details={
                 "query": request.query,
                 "top_k": request.top_k,
+                "retrieval_strategy": retrieval_strategy,
                 "selected_source_count": len(sources),
                 "answer_generated": True,
                 "prompt_hash": prompt_hash
@@ -148,5 +167,8 @@ async def ask_question(request: RetrievalRequest):
     return RAGResponse(
         answer=answer,
         sources=sources,
-        reproducibility=reproducibility
+        reproducibility=reproducibility,
+        retrieval_strategy=retrieval_strategy,
+        retrieval_note=retrieval_note,
+        retrieval_latency=retrieval_latency,
     )

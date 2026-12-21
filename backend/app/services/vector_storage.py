@@ -1,6 +1,6 @@
 
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import (
@@ -144,6 +144,48 @@ def search_vectors(
     except Exception as e:
         raise VectorStorageError(
             f"Failed to search vectors: {e}"
+        ) from e
+
+
+def scroll_all_points(with_payload: bool = True) -> List[Tuple[str, Dict[str, Any]]]:
+    """Return ``(point_id, payload)`` for every point in the collection.
+
+    Point ids are returned as strings. With ``with_payload=False`` payloads are
+    empty dicts (cheap id-only scan). Returns an empty list if the collection
+    does not exist yet.
+    """
+    try:
+        collections = get_client().get_collections().collections
+
+        if not any(
+            c.name == settings.QDRANT_COLLECTION for c in collections
+        ):
+            return []
+
+        points: List[Tuple[str, Dict[str, Any]]] = []
+        offset = None
+
+        while True:
+            records, next_page_offset = get_client().scroll(
+                collection_name=settings.QDRANT_COLLECTION,
+                limit=1000,
+                offset=offset,
+                with_payload=with_payload,
+                with_vectors=False,
+            )
+
+            for record in records:
+                points.append((str(record.id), dict(record.payload or {})))
+
+            if next_page_offset is None:
+                break
+
+            offset = next_page_offset
+
+        return points
+    except Exception as e:
+        raise VectorStorageError(
+            f"Failed to scroll points: {e}"
         ) from e
 
 

@@ -18,6 +18,20 @@ class Settings(BaseSettings):
     RAG_MAX_CONTEXT_CHUNKS: int = 3
     LEXICAL_BOOST_WEIGHT: float = 0.07
 
+    # Retrieval strategy: "dense" (Qdrant vector search, the default) or
+    # "hybrid" (dense + BM25 fused with Reciprocal Rank Fusion).
+    RETRIEVAL_STRATEGY: str = "dense"
+    RRF_K: int = 60
+    HYBRID_CANDIDATE_POOL: int = 20  # candidates taken from each retriever before fusion
+    # A chunk found only by BM25 (not by dense search) must contain at least this
+    # fraction of the question's meaningful words to be fused in.
+    HYBRID_MIN_TERM_COVERAGE: float = 0.5
+
+    # BM25 lexical index (kept in sync with Qdrant)
+    BM25_K1: float = 1.5
+    BM25_B: float = 0.75
+    BM25_INDEX_PATH: str = "bm25_index/index.json"  # relative to the backend directory
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 

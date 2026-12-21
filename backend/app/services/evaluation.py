@@ -4,6 +4,7 @@ import time
 import unicodedata
 import re
 import asyncio
+from typing import Optional
 from fastapi import HTTPException
 from app.config import settings
 from app.api.rag import ask_question
@@ -72,7 +73,13 @@ def validate_citations(answer: str, sources: list, expected_terms: list) -> dict
         "citation_count": len(citations)
     }
 
-async def run_evaluation() -> EvaluationResponse:
+async def run_evaluation(strategy: Optional[str] = None) -> EvaluationResponse:
+    """Run the benchmark end-to-end (retrieval + generation).
+
+    strategy: "dense", "hybrid" or None (configured default). The same questions
+    and metrics are used for every strategy so runs are directly comparable.
+    """
+    resolved_strategy = strategy or settings.RETRIEVAL_STRATEGY
     questions_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'evaluation', 'questions.json')
     with open(questions_path, 'r', encoding='utf-8') as f:
         questions = json.load(f)
@@ -87,10 +94,12 @@ async def run_evaluation() -> EvaluationResponse:
     sum_precision = 0.0
     sum_mrr = 0.0
     total_retrieval_hits = 0
+    retrieval_latencies = []
 
     results = []
 
-    print(f"\n[Evaluation] Starting evaluation run for {total} questions...", flush=True)
+    print(f"\n[Evaluation] Starting evaluation run for {total} questions "
+          f"(retrieval strategy: {resolved_strategy})...", flush=True)
 
     # Warm up generation model once to avoid cold-start model load causing timeouts on q01
     try:
@@ -104,9 +113,11 @@ async def run_evaluation() -> EvaluationResponse:
         print(f"[Evaluation] [{idx}/{total}] Starting question {q['id']}: \"{q['question']}\"", flush=True)
         start_time = time.time()
         reproducibility = None
+        case_strategy = resolved_strategy
+        case_retrieval_latency = None
 
         try:
-            req = RetrievalRequest(query=q['question'], top_k=5)
+            req = RetrievalRequest(query=q['question'], top_k=5, strategy=strategy)
             req._sources_sink = []
             res_data = await asyncio.wait_for(
                 ask_question(req),
@@ -115,6 +126,10 @@ async def run_evaluation() -> EvaluationResponse:
             answer = res_data.answer
             sources = res_data.sources
             reproducibility = res_data.reproducibility
+            case_strategy = getattr(res_data, "retrieval_strategy", None) or resolved_strategy
+            case_retrieval_latency = getattr(res_data, "retrieval_latency", None)
+            if case_retrieval_latency is not None:
+                retrieval_latencies.append(case_retrieval_latency)
         except asyncio.TimeoutError:
             answer = f"Evaluation timed out after {EVALUATION_CASE_TIMEOUT_SECONDS} seconds."
             sources = getattr(req, "_sources_sink", [])
@@ -252,7 +267,9 @@ async def run_evaluation() -> EvaluationResponse:
             precision_at_k=precision_at_k,
             mrr=mrr,
             reproducibility=reproducibility,
-            retrieved_chunks_info=retrieved_chunks_info
+            retrieved_chunks_info=retrieved_chunks_info,
+            retrieval_strategy=case_strategy,
+            retrieval_latency=case_retrieval_latency,
         ))
 
     avg_latency = total_latency / total if total > 0 else 0
@@ -273,7 +290,11 @@ async def run_evaluation() -> EvaluationResponse:
         average_latency=avg_latency,
         avg_precision_at_k=avg_precision,
         avg_mrr=avg_mrr,
-        retrieval_hit_rate=hit_rate
+        retrieval_hit_rate=hit_rate,
+        retrieval_strategy=resolved_strategy,
+        average_retrieval_latency=(
+            sum(retrieval_latencies) / len(retrieval_latencies) if retrieval_latencies else None
+        ),
     )
 
     return EvaluationResponse(summary=summary, results=results)

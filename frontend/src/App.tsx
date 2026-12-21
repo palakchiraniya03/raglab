@@ -43,6 +43,11 @@ interface RetrievalResult {
   lexical_boost?: number
   final_score?: number
   selected?: boolean
+  // Hybrid-only diagnostics (null for dense results)
+  dense_rank?: number | null
+  bm25_rank?: number | null
+  bm25_score?: number | null
+  rrf_score?: number | null
   metadata: {
     document_id: string
     filename: string
@@ -60,12 +65,21 @@ interface ReproducibilityInfo {
   temperature: number
 }
 
+type RetrievalStrategy = 'dense' | 'hybrid'
+
+const STRATEGY_LABELS: Record<string, string> = {
+  dense: 'Dense search',
+  hybrid: 'Hybrid search (dense + BM25)',
+}
+
 interface ChatMessage {
   role: "user" | "assistant"
   content: string
   sources?: RetrievalResult[]
   operation?: 'ask' | 'compare'
   reproducibility?: ReproducibilityInfo
+  retrievalStrategy?: string | null
+  retrievalNote?: string | null
 }
 
 interface ChatSession {
@@ -79,6 +93,9 @@ interface RAGResponse {
   answer: string
   sources: RetrievalResult[]
   reproducibility?: ReproducibilityInfo
+  retrieval_strategy?: string | null
+  retrieval_note?: string | null
+  retrieval_latency?: number | null
 }
 
 interface ChunkEvalInfo {
@@ -108,6 +125,8 @@ interface EvaluationCaseResult {
   mrr?: number
   reproducibility?: ReproducibilityInfo
   retrieved_chunks_info?: ChunkEvalInfo[]
+  retrieval_strategy?: string | null
+  retrieval_latency?: number | null
 }
 
 interface EvaluationSummary {
@@ -121,6 +140,8 @@ interface EvaluationSummary {
   avg_precision_at_k: number
   avg_mrr: number
   retrieval_hit_rate: number
+  retrieval_strategy?: string | null
+  average_retrieval_latency?: number | null
 }
 
 interface EvaluationResponse {
@@ -250,7 +271,9 @@ function SourceCard({ source, query, index, id }: { source: RetrievalResult, que
           </span>
           {source.metadata.page !== null && <span>Page {source.metadata.page}</span>}
           <span>Chunk {source.metadata.chunk_index}</span>
-          <span className="text-emerald-500/80 font-medium">Score {source.score.toFixed(3)}</span>
+          <span className="text-emerald-500/80 font-medium">
+            {source.rrf_score != null ? `RRF ${source.rrf_score.toFixed(4)}` : `Score ${source.score.toFixed(3)}`}
+          </span>
        </div>
 
        <div>
@@ -287,7 +310,7 @@ function SourceCard({ source, query, index, id }: { source: RetrievalResult, que
   )
 }
 
-function RetrievalInspector({ query, sources }: { query: string, sources: RetrievalResult[] }) {
+function RetrievalInspector({ query, sources, strategy }: { query: string, sources: RetrievalResult[], strategy?: string | null }) {
   const [expanded, setExpanded] = useState(false)
 
   if (!sources || sources.length === 0) return null
@@ -307,6 +330,15 @@ function RetrievalInspector({ query, sources }: { query: string, sources: Retrie
            <div className="mb-4 pb-4 border-b border-white/5">
              <div className="text-gray-500 mb-1">Query</div>
              <div className="text-gray-200">"{query}"</div>
+             {strategy && (
+               <div className="mt-3">
+                 <span className="text-gray-500 mr-2">Strategy</span>
+                 <span className="text-gray-200">{STRATEGY_LABELS[strategy] ?? strategy}</span>
+                 {strategy === 'hybrid' && (
+                   <div className="mt-1 text-[12px] text-gray-500">Dense and BM25 rankings fused with Reciprocal Rank Fusion: score = sum of 1 / (k + rank), k = 60 by default.</div>
+                 )}
+               </div>
+             )}
              <div className="mt-3 text-emerald-500/80 font-medium">{sources.length} selected chunk{sources.length === 1 ? '' : 's'}</div>
            </div>
 
@@ -317,22 +349,49 @@ function RetrievalInspector({ query, sources }: { query: string, sources: Retrie
                     {src.metadata.filename} {src.metadata.page !== null ? `· Page ${src.metadata.page}` : ''} · Chunk {src.metadata.chunk_index}
                   </div>
                   <div className="font-mono text-[12.5px] flex flex-col gap-1.5">
-                    <div className="flex justify-between max-w-[280px]">
-                      <span>Semantic similarity</span>
-                      <span>{(src.semantic_score ?? src.score).toFixed(3)}</span>
-                    </div>
-                    <div className="flex justify-between max-w-[280px]">
-                      <span>Lexical boost</span>
-                      <span>+{(src.lexical_boost ?? 0).toFixed(3)}</span>
-                    </div>
-                    <div className="flex justify-between max-w-[280px] text-gray-300">
-                      <span>Final score</span>
-                      <span>{(src.final_score ?? src.score).toFixed(3)}</span>
-                    </div>
-                    <div className="flex justify-between max-w-[280px]">
-                      <span>Threshold</span>
-                      <span>0.500</span>
-                    </div>
+                    {src.rrf_score != null ? (
+                      <>
+                        <div className="flex justify-between max-w-[280px]">
+                          <span>Dense rank</span>
+                          <span>{src.dense_rank ?? 'not in top list'}</span>
+                        </div>
+                        <div className="flex justify-between max-w-[280px]">
+                          <span>Semantic similarity</span>
+                          <span>{src.semantic_score != null ? src.semantic_score.toFixed(3) : 'n/a'}</span>
+                        </div>
+                        <div className="flex justify-between max-w-[280px]">
+                          <span>BM25 rank</span>
+                          <span>{src.bm25_rank ?? 'not in top list'}</span>
+                        </div>
+                        <div className="flex justify-between max-w-[280px]">
+                          <span>BM25 score</span>
+                          <span>{src.bm25_score != null ? src.bm25_score.toFixed(3) : 'n/a'}</span>
+                        </div>
+                        <div className="flex justify-between max-w-[280px] text-gray-300">
+                          <span>RRF score</span>
+                          <span>{src.rrf_score.toFixed(4)}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex justify-between max-w-[280px]">
+                          <span>Semantic similarity</span>
+                          <span>{(src.semantic_score ?? src.score).toFixed(3)}</span>
+                        </div>
+                        <div className="flex justify-between max-w-[280px]">
+                          <span>Lexical boost</span>
+                          <span>+{(src.lexical_boost ?? 0).toFixed(3)}</span>
+                        </div>
+                        <div className="flex justify-between max-w-[280px] text-gray-300">
+                          <span>Final score</span>
+                          <span>{(src.final_score ?? src.score).toFixed(3)}</span>
+                        </div>
+                        <div className="flex justify-between max-w-[280px]">
+                          <span>Threshold</span>
+                          <span>0.500</span>
+                        </div>
+                      </>
+                    )}
                     <div className="mt-1 text-emerald-500/80">
                       {src.selected !== false ? '✓ Selected' : '✗ Dropped'}
                     </div>
@@ -351,12 +410,13 @@ function EvaluationDashboard() {
   const [error, setError] = useState<string | null>(null)
   const [data, setData] = useState<EvaluationResponse | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [evalStrategy, setEvalStrategy] = useState<RetrievalStrategy>('dense')
 
   const runEvaluation = async () => {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('http://localhost:8000/api/evaluation/run', { method: 'POST' })
+      const res = await fetch(`http://localhost:8000/api/evaluation/run?strategy=${evalStrategy}`, { method: 'POST' })
       if (!res.ok) {
         let errorDetail = `Status ${res.status}: ${res.statusText || 'Evaluation request failed'}`
         try {
@@ -395,20 +455,40 @@ function EvaluationDashboard() {
             <h1 className="text-2xl font-semibold text-gray-200">Evaluation Dashboard</h1>
             <p className="text-[14px] text-gray-400 mt-1">Run and view RAG performance metrics</p>
           </div>
-          <button
-            onClick={runEvaluation}
-            disabled={loading}
-            className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 disabled:bg-[#404040] disabled:text-gray-500 disabled:cursor-not-allowed transition-colors"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Activity className="w-4 h-4" />}
-            Run Evaluation
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1 bg-[#262626] border border-white/5 rounded-lg p-1">
+              {(['dense', 'hybrid'] as RetrievalStrategy[]).map(s => (
+                <button
+                  key={s}
+                  onClick={() => setEvalStrategy(s)}
+                  disabled={loading}
+                  className={`px-3 py-1 rounded-md text-[12px] font-medium transition-colors disabled:cursor-not-allowed ${evalStrategy === s ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200'}`}
+                >
+                  {s === 'dense' ? 'Dense' : 'Hybrid'}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={runEvaluation}
+              disabled={loading}
+              className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 disabled:bg-[#404040] disabled:text-gray-500 disabled:cursor-not-allowed transition-colors"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Activity className="w-4 h-4" />}
+              Run Evaluation
+            </button>
+          </div>
         </div>
 
         {loading && (
           <div className="p-4 bg-blue-900/20 border border-blue-900/30 rounded-xl text-blue-300 text-sm flex items-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin shrink-0 text-blue-400" />
-            <span>Evaluation is running across 10 questions. Check your backend console logs to see which question is currently processing.</span>
+            <span>Evaluation is running across 10 questions using {STRATEGY_LABELS[evalStrategy]}. Check your backend console logs to see which question is currently processing.</span>
+          </div>
+        )}
+
+        {data?.summary.retrieval_strategy && (
+          <div className="text-[13px] text-gray-400">
+            Results for <span className="text-gray-200 font-medium">{STRATEGY_LABELS[data.summary.retrieval_strategy] ?? data.summary.retrieval_strategy}</span>
           </div>
         )}
 
@@ -441,9 +521,15 @@ function EvaluationDashboard() {
                 </div>
               </div>
               <div className="bg-[#262626] border border-white/5 rounded-xl p-4">
-                <div className="text-gray-500 text-xs font-medium uppercase tracking-wider mb-2">Avg Latency</div>
+                <div className="text-gray-500 text-xs font-medium uppercase tracking-wider mb-2">Avg End-to-End Latency</div>
                 <div className="text-2xl font-semibold text-gray-200">
                   {data.summary.average_latency.toFixed(2)}s
+                </div>
+              </div>
+              <div className="bg-[#262626] border border-white/5 rounded-xl p-4">
+                <div className="text-gray-500 text-xs font-medium uppercase tracking-wider mb-2">Avg Retrieval Latency</div>
+                <div className="text-2xl font-semibold text-gray-200">
+                  {data.summary.average_retrieval_latency != null ? `${(data.summary.average_retrieval_latency * 1000).toFixed(0)}ms` : 'N/A'}
                 </div>
               </div>
               <div className="bg-[#262626] border border-white/5 rounded-xl p-4">
@@ -585,6 +671,9 @@ function EvaluationDashboard() {
                                    <div><span className="text-gray-500 font-medium mr-2">Answer:</span> {res.answer_passed ? 'Passed' : 'Failed'}</div>
                                    {!res.answerable && <div><span className="text-gray-500 font-medium mr-2">Refusal:</span> {res.answer_passed ? 'Passed' : 'Failed'}</div>}
                                    <div><span className="text-gray-500 font-medium mr-2">Latency:</span> {res.latency.toFixed(2)}s</div>
+                                   {res.retrieval_latency != null && (
+                                     <div><span className="text-gray-500 font-medium mr-2">Retrieval:</span> {(res.retrieval_latency * 1000).toFixed(0)}ms</div>
+                                   )}
                                  </div>
                                </div>
                             </td>
@@ -836,6 +925,13 @@ function App() {
   const [asking, setAsking] = useState(false)
   const [askError, setAskError] = useState<string | null>(null)
   const [operation, setOperation] = useState<'ask' | 'compare'>('ask')
+  const [strategy, setStrategy] = useState<RetrievalStrategy>(() =>
+    localStorage.getItem('raglab_retrieval_strategy') === 'hybrid' ? 'hybrid' : 'dense'
+  )
+
+  useEffect(() => {
+    localStorage.setItem('raglab_retrieval_strategy', strategy)
+  }, [strategy])
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -1016,7 +1112,7 @@ function App() {
       const res = await fetch('http://localhost:8000/api/rag/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: currentQuery, top_k: 5, operation })
+        body: JSON.stringify({ query: currentQuery, top_k: 5, operation, strategy })
       })
 
       if (!res.ok) {
@@ -1033,7 +1129,14 @@ function App() {
           const updatedSession = { ...newSessions[idx] }
           updatedSession.messages = [
             ...updatedSession.messages,
-            { role: "assistant", content: data.answer, sources: data.sources, reproducibility: data.reproducibility }
+            {
+              role: "assistant",
+              content: data.answer,
+              sources: data.sources,
+              reproducibility: data.reproducibility,
+              retrievalStrategy: data.retrieval_strategy,
+              retrievalNote: data.retrieval_note,
+            }
           ]
           newSessions[idx] = updatedSession
         }
@@ -1276,9 +1379,19 @@ function App() {
                                          {renderMessageContent(msg.content, msgIdx)}
                                       </div>
 
+                                      {/* Retrieval strategy used (older saved messages have none) */}
+                                      {msg.retrievalStrategy && (
+                                         <div className="mt-3 text-[11px] uppercase tracking-wider text-gray-500">
+                                            Retrieved with {STRATEGY_LABELS[msg.retrievalStrategy] ?? msg.retrievalStrategy}
+                                         </div>
+                                      )}
+                                      {msg.retrievalNote && (
+                                         <div className="mt-1 text-[12px] text-amber-400/80">{msg.retrievalNote}</div>
+                                      )}
+
                                       {/* Retrieval Inspector */}
                                       {msg.sources && msg.sources.length > 0 && (
-                                         <RetrievalInspector query={activeSession!.messages[msgIdx - 1]?.content || ''} sources={msg.sources} />
+                                         <RetrievalInspector query={activeSession!.messages[msgIdx - 1]?.content || ''} sources={msg.sources} strategy={msg.retrievalStrategy} />
                                       )}
 
                                       {/* Reproducibility Inspector */}
@@ -1336,19 +1449,37 @@ function App() {
                      </div>
                    )}
 
-                   <div className="flex gap-2 mb-3">
-                     <button
-                       onClick={() => setOperation('ask')}
-                       className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${operation === 'ask' ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-[#303030]'}`}
-                     >
-                        Ask
-                     </button>
-                     <button
-                       onClick={() => setOperation('compare')}
-                       className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${operation === 'compare' ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-[#303030]'}`}
-                     >
-                        Compare
-                     </button>
+                   <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
+                     <div className="flex gap-2">
+                       <button
+                         onClick={() => setOperation('ask')}
+                         className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${operation === 'ask' ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-[#303030]'}`}
+                       >
+                          Ask
+                       </button>
+                       <button
+                         onClick={() => setOperation('compare')}
+                         className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${operation === 'compare' ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-[#303030]'}`}
+                       >
+                          Compare
+                       </button>
+                     </div>
+                     <div className="flex gap-2" role="group" aria-label="Retrieval strategy">
+                       <button
+                         onClick={() => setStrategy('dense')}
+                         title="Semantic vector search (Qdrant)"
+                         className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${strategy === 'dense' ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-[#303030]'}`}
+                       >
+                          Dense Search
+                       </button>
+                       <button
+                         onClick={() => setStrategy('hybrid')}
+                         title="Dense + BM25 keyword search, fused with Reciprocal Rank Fusion"
+                         className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${strategy === 'hybrid' ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-[#303030]'}`}
+                       >
+                          Hybrid Search
+                       </button>
+                     </div>
                    </div>
 
                    <div className="relative flex items-end bg-[#2f2f2f] rounded-[24px] focus-within:ring-1 ring-gray-400 shadow-md">

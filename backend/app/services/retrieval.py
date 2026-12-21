@@ -1,13 +1,50 @@
+import logging
 import re
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
+
 from app.services.embeddings import embed_text, EmbeddingError
 from app.services.vector_storage import search_vectors, VectorStorageError
+from app.services import bm25_store
+from app.services.bm25 import tokenize as bm25_tokenize
+from app.services.fusion import reciprocal_rank_fusion
+
+logger = logging.getLogger("raglab.retrieval")
+
+STRATEGIES = ("dense", "hybrid")
+
 
 class RetrievalError(Exception):
     pass
 
+
+class RetrievalResults(list):
+    """A list of result dicts that also records how they were retrieved.
+
+    ``strategy`` is the strategy actually used; ``note`` explains a fallback
+    (e.g. hybrid requested but the BM25 index was unavailable).
+    """
+
+    def __init__(self, items=(), strategy: str = "dense", note: Optional[str] = None):
+        super().__init__(items)
+        self.strategy = strategy
+        self.note = note
+
+
 STOP_WORDS = {"what", "is", "the", "of", "a", "an", "are", "was", "were",
               "to", "in", "on", "for", "and", "or", "how", "why", "which"}
+
+# Words that carry no topical meaning in a question. A BM25 candidate must
+# contain at least one query term outside this set, so that a question with no
+# real overlap with the documents (e.g. "What is the capital of France?")
+# yields no lexical candidates and the system can still refuse.
+QUERY_STOP_WORDS = STOP_WORDS | {
+    "do", "does", "did", "be", "been", "being", "can", "could", "would", "should",
+    "it", "its", "this", "that", "these", "those", "with", "by", "from", "as", "at",
+    "about", "between", "into", "me", "you", "your", "i", "we", "tell", "give",
+    "explain", "describe", "define", "definition", "mean", "means", "meaning",
+    "who", "when", "where", "there", "their", "they", "has", "have", "had", "not",
+}
+
 
 def _calculate_lexical_boost(query: str, chunk_text: str) -> float:
     """
@@ -15,7 +52,7 @@ def _calculate_lexical_boost(query: str, chunk_text: str) -> float:
     meaningful query tokens that appear in the chunk text.
     """
     from app.config import settings
-    
+
     query_clean = re.sub(r'[^\w\s]', '', query.lower())
     chunk_clean = re.sub(r'[^\w\s]', '', chunk_text.lower())
 
@@ -28,11 +65,58 @@ def _calculate_lexical_boost(query: str, chunk_text: str) -> float:
 
     return (overlap / len(query_tokens)) * settings.LEXICAL_BOOST_WEIGHT
 
-from typing import List, Dict, Any, Optional
 
-async def search_chunks(query: str, top_k: int = 5, document_id: Optional[str] = None) -> List[Dict[str, Any]]:
+def query_term_groups(query: str) -> List[frozenset]:
+    """One group of meaningful BM25 tokens per meaningful query word.
+
+    "Breadth-First Search (BFS)?" -> [{breadth-first, breadth, first}, {search}, {bfs}].
+    Words consisting only of stop words are dropped; repeated words count once.
     """
-    Embeds the query and searches Qdrant for top_k similar chunks.
+    groups = []
+    for word in query.split():
+        tokens = frozenset(t for t in bm25_tokenize(word) if t not in QUERY_STOP_WORDS)
+        if tokens and tokens not in groups:
+            groups.append(tokens)
+    return groups
+
+
+def meaningful_query_terms(query: str) -> List[str]:
+    """BM25 tokens of the query that are not question/stop words."""
+    return sorted({t for t in bm25_tokenize(query) if t not in QUERY_STOP_WORDS})
+
+
+def term_coverage(groups: List[frozenset], chunk_terms) -> float:
+    """Fraction of meaningful query words with at least one token in ``chunk_terms``."""
+    if not groups:
+        return 0.0
+    chunk_terms = set(chunk_terms)
+    return sum(1 for g in groups if g & chunk_terms) / len(groups)
+
+
+def resolve_strategy(strategy: Optional[str]) -> str:
+    from app.config import settings
+    resolved = (strategy or settings.RETRIEVAL_STRATEGY or "dense").lower()
+    if resolved not in STRATEGIES:
+        raise RetrievalError(
+            f"Unknown retrieval strategy '{resolved}'. Expected one of: {', '.join(STRATEGIES)}"
+        )
+    return resolved
+
+
+async def search_chunks(
+    query: str,
+    top_k: int = 5,
+    document_id: Optional[str] = None,
+    strategy: Optional[str] = None,
+) -> RetrievalResults:
+    """
+    Retrieve the top_k most relevant chunks for a query.
+
+    strategy:
+        "dense"  - embeds the query and searches Qdrant (original behaviour).
+        "hybrid" - dense candidates + BM25 candidates fused with Reciprocal
+                   Rank Fusion. Falls back to dense if BM25 is unavailable.
+        None     - use settings.RETRIEVAL_STRATEGY (default "dense").
     """
     if not query or not query.strip():
         raise RetrievalError("Query cannot be empty")
@@ -40,12 +124,27 @@ async def search_chunks(query: str, top_k: int = 5, document_id: Optional[str] =
     if top_k <= 0:
         raise RetrievalError("top_k must be a positive integer")
 
+    resolved = resolve_strategy(strategy)
+
     # Embed query
     try:
         query_vector = await embed_text(query)
     except EmbeddingError as e:
         raise RetrievalError(f"Embedding failed: {str(e)}")
 
+    if resolved == "hybrid":
+        return _hybrid_search(query, query_vector, top_k, document_id)
+
+    return RetrievalResults(
+        [item for _, item in _dense_search(query, query_vector, top_k, document_id)],
+        strategy="dense",
+    )
+
+
+def _dense_search(query: str, query_vector: List[float], top_k: int,
+                  document_id: Optional[str]) -> List[tuple]:
+    """Original dense retrieval. Returns (qdrant_hit, formatted_result) pairs,
+    threshold-filtered and sorted by final score descending."""
     # Search vector store
     try:
         raw_results = search_vectors(query_vector=query_vector, top_k=top_k, document_id=document_id)
@@ -70,7 +169,7 @@ async def search_chunks(query: str, top_k: int = 5, document_id: Optional[str] =
         # Build metadata excluding 'text'
         metadata = {k: v for k, v in payload.items() if k != "text"}
 
-        formatted_results.append({
+        formatted_results.append((hit, {
             "text": text,
             # Returning final_score as 'score' so that it correctly passes RAG boundaries
             # downstream which expect score >= 0.50
@@ -80,9 +179,92 @@ async def search_chunks(query: str, top_k: int = 5, document_id: Optional[str] =
             "final_score": final_score,
             "selected": final_score >= settings.RETRIEVAL_SCORE_THRESHOLD,
             "metadata": metadata
-        })
+        }))
 
     # Re-sort by final_score descending since lexical boosts might alter ordering
-    formatted_results.sort(key=lambda x: x["score"], reverse=True)
+    formatted_results.sort(key=lambda x: x[1]["score"], reverse=True)
 
     return formatted_results
+
+
+def _hybrid_search(query: str, query_vector: List[float], top_k: int,
+                   document_id: Optional[str]) -> RetrievalResults:
+    """Dense + BM25 candidates fused with RRF.
+
+    * Dense candidates keep the existing relevance threshold.
+    * BM25 candidates must contain at least one meaningful query term; those
+      not also found by dense search must cover HYBRID_MIN_TERM_COVERAGE of
+      the question's meaningful words.
+    * Results are deduplicated by chunk id (the Qdrant point id); text and
+      metadata come from the original result, so citations are unchanged.
+    """
+    from app.config import settings
+
+    pool = max(top_k, settings.HYBRID_CANDIDATE_POOL)
+
+    dense_items = []
+    for hit, item in _dense_search(query, query_vector, pool, document_id):
+        dense_items.append({**item, "id": str(hit.id)})
+
+    required = meaningful_query_terms(query)
+    try:
+        # Over-fetch so the coverage filter below cannot starve the pool.
+        bm25_hits = bm25_store.search(
+            query, top_k=pool * 4, document_id=document_id, required_terms=required
+        ) if required else []
+    except Exception as e:  # BM25 problems must never break answering: degrade to dense
+        note = f"Hybrid search unavailable (BM25 index error: {e}); used dense retrieval."
+        logger.warning(note)
+        return RetrievalResults(
+            [{k: v for k, v in item.items() if k != "id"} for item in dense_items[:top_k]],
+            strategy="dense",
+            note=note,
+        )
+
+    # Chunks dense search also found are always kept. A chunk only BM25 found
+    # must cover enough of the question's meaningful words; this stops a single
+    # incidental keyword from pulling unrelated chunks into the context.
+    dense_ids = {item["id"] for item in dense_items}
+    groups = query_term_groups(query)
+    bm25_items = []
+    for hit in bm25_hits:
+        if hit["id"] not in dense_ids and \
+                term_coverage(groups, hit["matched_terms"]) < settings.HYBRID_MIN_TERM_COVERAGE:
+            continue
+        bm25_items.append({
+            "id": hit["id"],
+            "text": hit["text"],
+            "metadata": hit["metadata"],
+            "bm25_score": hit["score"],
+        })
+        if len(bm25_items) == pool:
+            break
+    bm25_scores = {item["id"]: item["bm25_score"] for item in bm25_items}
+
+    fused = reciprocal_rank_fusion(
+        [dense_items, bm25_items],
+        k=settings.RRF_K,
+        names=["dense", "bm25"],
+        top_k=top_k,
+    )
+
+    results = []
+    for entry in fused:
+        ranks = entry["ranks"]
+        rrf_score = entry["rrf_score"]
+        results.append({
+            "text": entry["text"],
+            "score": rrf_score,
+            "semantic_score": entry.get("semantic_score"),
+            "lexical_boost": entry.get("lexical_boost"),
+            "final_score": rrf_score,
+            "selected": True,
+            "dense_rank": ranks.get("dense"),
+            "bm25_rank": ranks.get("bm25"),
+            "bm25_score": bm25_scores.get(entry["id"]),
+            "rrf_score": rrf_score,
+            "chunk_id": entry["id"],
+            "metadata": entry["metadata"],
+        })
+
+    return RetrievalResults(results, strategy="hybrid")

@@ -9,10 +9,19 @@ from app.services.chunking import chunk_text
 from app.services.embeddings import embed_text, EmbeddingError
 from app.services.vector_storage import init_collection_if_needed, upsert_points, VectorStorageError, get_all_documents, get_document_info, delete_document
 from app.services.activity_log import log_activity
+from app.services import bm25_store
 from qdrant_client.http.models import PointStruct
 from app.config import settings
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+
+
+def _sync_bm25(operation, *args) -> None:
+    """Run a BM25 sync hook; never let it affect the dense ingestion/deletion result."""
+    try:
+        operation(*args)
+    except Exception as e:  # bm25_store hooks already catch errors; this is a last guard
+        print(f"BM25 sync failed (dense index unaffected): {e}")
 
 SUPPORTED_EXTENSIONS = {".pdf", ".txt", ".md", ".docx"}
 
@@ -189,7 +198,21 @@ async def ingest_document(
     except VectorStorageError as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
-
+    # Keep the BM25 lexical index in sync with Qdrant. Chunk ids are the Qdrant
+    # point ids and metadata mirrors the Qdrant payload (minus text). Failures are
+    # logged and never affect dense ingestion.
+    _sync_bm25(
+        bm25_store.index_document,
+        document_id,
+        [
+            {
+                "id": get_point_id(document_id, cr.metadata.chunk_index),
+                "text": cr.text,
+                "metadata": cr.metadata.model_dump(),
+            }
+            for cr in chunks_response
+        ],
+    )
 
     try:
         log_activity(
@@ -223,7 +246,8 @@ async def delete_indexed_document(document_id: str):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
 
         delete_document(document_id)
-        
+        _sync_bm25(bm25_store.remove_document, document_id)
+
         try:
             log_activity(
                 event_type="DELETE",
