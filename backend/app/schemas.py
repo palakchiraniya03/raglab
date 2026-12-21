@@ -75,6 +75,29 @@ class ReproducibilityInfo(BaseModel):
     model: str
     temperature: float
 
+class GroundingFinding(BaseModel):
+    code: str
+    severity: Literal["info", "warning", "failure"]
+    term: Optional[str] = None
+    detail: str
+
+class GroundingInfo(BaseModel):
+    """Result of the term-presence grounding checks. It never states that an answer is true."""
+    status: Literal["not_checked", "supported", "warning", "rejected"]
+    mode: Literal["warn", "enforce"]
+    stage: Optional[Literal["pre", "post"]] = None  # stage that decided the status
+    findings: List[GroundingFinding] = []
+    cited_sources: List[int] = []        # valid [Source N] indices found in the answer
+    invalid_citations: List[int] = []    # indices outside the sources that were provided
+    abstained: bool = False
+    answer_replaced: bool = False
+    original_answer: Optional[str] = None  # only set when answer_replaced is True
+    latency_ms: Optional[float] = None
+    note: str = (
+        "Checks term presence in retrieved text only. They do not verify that an answer is true "
+        "or entailed by the evidence."
+    )
+
 class RAGResponse(BaseModel):
     answer: str
     sources: List[RetrievalResult]
@@ -84,6 +107,7 @@ class RAGResponse(BaseModel):
     retrieval_note: Optional[str] = None
     retrieval_latency: Optional[float] = None  # seconds spent in retrieval (includes reranking)
     rerank_latency: Optional[float] = None  # seconds of that spent reranking (None = not attempted)
+    grounding: Optional[GroundingInfo] = None  # None when GROUNDING_MODE is "off" or not applicable
 
 
 class ChunkEvalInfo(BaseModel):

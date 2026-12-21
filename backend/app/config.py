@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "RAGLab"
@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     RERANK_CANDIDATES: int = 10      # fused hybrid candidates passed to the reranker
     RERANK_CACHE_DIR: Optional[str] = None  # None = FastEmbed's default cache location
     RERANK_RETRY_SECONDS: float = 60.0      # after a failed load, wait this long before retrying
+
+    # Answer-grounding checks. "off" runs nothing; "warn" reports findings without changing the
+    # answer; "enforce" is reserved for a later stage and is not implemented yet.
+    GROUNDING_MODE: Literal["off", "warn", "enforce"] = "warn"
 
     # BM25 lexical index (kept in sync with Qdrant)
     BM25_K1: float = 1.5
