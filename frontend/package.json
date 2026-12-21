@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node -e \"require('node:fs').rmSync('dist/test-build',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --test dist/test-build/tests/grounding.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

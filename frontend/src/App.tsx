@@ -3,6 +3,8 @@ import {
   Database, FileText, CheckCircle, AlertCircle,
   Loader2, Plus, ArrowUp, MessageSquare, Activity, BarChart2, Trash2
 } from 'lucide-react'
+import GroundingBadge from './components/GroundingBadge'
+import type { GroundingInfo } from './utils/grounding'
 
 interface IngestionResponse {
   filename: string
@@ -87,6 +89,7 @@ interface ChatMessage {
   reproducibility?: ReproducibilityInfo
   retrievalStrategy?: string | null
   retrievalNote?: string | null
+  grounding?: GroundingInfo | null
 }
 
 interface ChatSession {
@@ -103,6 +106,7 @@ interface RAGResponse {
   retrieval_strategy?: string | null
   retrieval_note?: string | null
   retrieval_latency?: number | null
+  grounding?: GroundingInfo | null
 }
 
 interface ChunkEvalInfo {
@@ -856,6 +860,17 @@ function KnowledgeBaseExplorer({
 }
 
 
+// Scroll to a source card and briefly highlight it (shared by the answer's [Source N] links and the grounding badge).
+function scrollToSource(msgIdx: number, sourceIdx: number) {
+  document.getElementById(`source-${msgIdx}-${sourceIdx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const el = document.getElementById(`source-${msgIdx}-${sourceIdx}`);
+  if (el) {
+    el.style.transition = 'box-shadow 0.3s';
+    el.style.boxShadow = '0 0 0 2px #10b981';
+    setTimeout(() => { el.style.boxShadow = 'none'; }, 2000);
+  }
+}
+
 function renderMessageContent(content: string, msgIdx: number) {
   const citationRegex = /\[Source\s+(\d+)\]/g;
   const parts = [];
@@ -873,13 +888,7 @@ function renderMessageContent(content: string, msgIdx: number) {
         href={`#source-${msgIdx}-${sourceIdx}`}
         onClick={(e) => {
           e.preventDefault();
-          document.getElementById(`source-${msgIdx}-${sourceIdx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          const el = document.getElementById(`source-${msgIdx}-${sourceIdx}`);
-          if (el) {
-            el.style.transition = 'box-shadow 0.3s';
-            el.style.boxShadow = '0 0 0 2px #10b981';
-            setTimeout(() => { el.style.boxShadow = 'none'; }, 2000);
-          }
+          scrollToSource(msgIdx, sourceIdx);
         }}
         className="inline-flex items-center justify-center bg-[#252525] hover:bg-[#333] border border-[#444] text-[10px] text-gray-300 font-mono px-1.5 py-0.5 rounded mx-1 align-text-bottom transition-colors cursor-pointer no-underline"
         title={`View Source ${sourceIdx}`}
@@ -1185,6 +1194,7 @@ function App() {
               reproducibility: data.reproducibility,
               retrievalStrategy: data.retrieval_strategy,
               retrievalNote: data.retrieval_note,
+              grounding: data.grounding ?? null,
             }
           ]
           newSessions[idx] = updatedSession
@@ -1441,6 +1451,13 @@ function App() {
                                       <div className="text-[16px] text-gray-200 leading-relaxed whitespace-pre-wrap">
                                          {renderMessageContent(msg.content, msgIdx)}
                                       </div>
+
+                                      {/* Grounding: term-presence checks only (renders nothing without data) */}
+                                      <GroundingBadge
+                                         grounding={msg.grounding}
+                                         sourceCount={msg.sources?.length ?? 0}
+                                         onSourceClick={(n) => scrollToSource(msgIdx, n)}
+                                      />
 
                                       {/* Retrieval strategy used (older saved messages have none) */}
                                       {msg.retrievalStrategy && (
