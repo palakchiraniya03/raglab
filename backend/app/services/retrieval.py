@@ -1,4 +1,5 @@
 import logging
+import math
 import re
 from typing import List, Dict, Any, Optional
 
@@ -91,6 +92,54 @@ def term_coverage(groups: List[frozenset], chunk_terms) -> float:
         return 0.0
     chunk_terms = set(chunk_terms)
     return sum(1 for g in groups if g & chunk_terms) / len(groups)
+
+
+_EDGE_PUNCTUATION = "?!.,;:\"'()[]{}"
+
+
+def is_technical_word(word: str) -> bool:
+    """True for query words that are distinctive on their own: identifiers and
+    expressions such as ``O(V+E)``, ``snake_case`` or ``HS256``. Ordinary words,
+    plain numbers and bare acronyms (``BFS``) are not technical."""
+    core = word.strip(_EDGE_PUNCTUATION)
+    if not core or not any(ch.isalpha() for ch in core):
+        return False
+    return any(not ch.isalnum() or ch.isdigit() for ch in core) and not core.replace("-", "").isalpha()
+
+
+def technical_query_groups(query: str) -> List[frozenset]:
+    """The groups of :func:`query_term_groups` that come from technical words."""
+    groups = []
+    for word in query.split():
+        if not is_technical_word(word):
+            continue
+        tokens = frozenset(t for t in bm25_tokenize(word) if t not in QUERY_STOP_WORDS)
+        if tokens and tokens not in groups:
+            groups.append(tokens)
+    return groups
+
+
+def meets_term_coverage(groups: List[frozenset], chunk_terms, min_coverage: float,
+                        technical_groups: Optional[List[frozenset]] = None) -> bool:
+    """Whether a BM25-only chunk covers enough of the question's meaningful words.
+
+    A chunk matching a technical word (see :func:`is_technical_word`) always
+    qualifies. Otherwise at least ``min_coverage`` of the words must match, and
+    for a question with two or more meaningful words at least two must match.
+    Without that floor a two-word question such as "capital of Australia" is
+    satisfied by one incidental word ("all capital letters"), because 1 of 2 is
+    already 50%. A ``min_coverage`` of 0 disables the rule.
+    """
+    if not groups:
+        return False
+    chunk_terms = set(chunk_terms)
+    if any(g & chunk_terms for g in (technical_groups or [])):
+        return True
+    matched = sum(1 for g in groups if g & chunk_terms)
+    if min_coverage <= 0:
+        return True  # rule disabled
+    needed = max(math.ceil(min_coverage * len(groups) - 1e-9), min(2, len(groups)))
+    return matched >= needed
 
 
 def resolve_strategy(strategy: Optional[str]) -> str:
@@ -226,10 +275,12 @@ def _hybrid_search(query: str, query_vector: List[float], top_k: int,
     # incidental keyword from pulling unrelated chunks into the context.
     dense_ids = {item["id"] for item in dense_items}
     groups = query_term_groups(query)
+    technical = technical_query_groups(query)
     bm25_items = []
     for hit in bm25_hits:
         if hit["id"] not in dense_ids and \
-                term_coverage(groups, hit["matched_terms"]) < settings.HYBRID_MIN_TERM_COVERAGE:
+                not meets_term_coverage(groups, hit["matched_terms"], settings.HYBRID_MIN_TERM_COVERAGE,
+                                        technical):
             continue
         bm25_items.append({
             "id": hit["id"],

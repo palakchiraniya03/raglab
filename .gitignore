@@ -12,3 +12,4 @@ backend/qdrant_data/
 .pytest_cache/
 backend/activity_logs/
 backend/bm25_index/
+backend/evaluation/benchmark/

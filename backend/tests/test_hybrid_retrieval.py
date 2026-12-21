@@ -215,6 +215,58 @@ def test_query_term_groups_and_coverage():
     assert term_coverage([], ["anything"]) == 0.0
 
 
+def test_meets_term_coverage_needs_two_words_for_multiword_questions():
+    from app.services.retrieval import meets_term_coverage
+    one = [frozenset({"bfs"})]
+    two = [frozenset({"capital"}), frozenset({"australia"})]
+    three = [frozenset({"breadth-first", "breadth", "first"}), frozenset({"search"}), frozenset({"bfs"})]
+    assert meets_term_coverage(one, ["bfs"], 0.5)            # single-word question: one match is enough
+    assert not meets_term_coverage(one, ["other"], 0.5)
+    assert not meets_term_coverage(two, ["capital"], 0.5)    # 1 of 2 used to pass at 50%
+    assert meets_term_coverage(two, ["capital", "australia"], 0.5)
+    assert not meets_term_coverage(three, ["bfs"], 0.5)
+    assert meets_term_coverage(three, ["search", "bfs"], 0.5)
+    assert not meets_term_coverage([], ["anything"], 0.5)
+    assert meets_term_coverage(two, ["capital"], 0.0)        # 0 disables the rule entirely
+
+
+def test_is_technical_word():
+    from app.services.retrieval import is_technical_word, technical_query_groups
+    for word in ["O(V+E)", "snake_case", "HS256", "nx.bfs_edges(G)", "U+FEFF"]:
+        assert is_technical_word(word), word
+    for word in ["capital", "Australia", "fRance", "complexity?", "8", "79", "Breadth-First", "What", "BFS", "(BFS)?"]:
+        assert not is_technical_word(word), word
+    assert technical_query_groups("What is the complexity O(V+E)?") == [
+        frozenset(t for t in retrieval.bm25_tokenize("O(V+E)") if t not in retrieval.QUERY_STOP_WORDS)
+    ]
+    assert technical_query_groups("What is the capital of Australia?") == []
+
+
+def test_technical_word_match_alone_qualifies():
+    from app.services.retrieval import meets_term_coverage
+    groups = [frozenset({"complexity"}), frozenset({"o(v+e)"})]
+    technical = [frozenset({"o(v+e)"})]
+    assert meets_term_coverage(groups, ["o(v+e)"], 0.5, technical)
+    assert not meets_term_coverage(groups, ["complexity"], 0.5, technical)
+
+
+@pytest.mark.asyncio
+async def test_one_incidental_word_does_not_satisfy_a_two_word_question(monkeypatch):
+    # Regression for "What is the capital of Australia?" matching a style guide's
+    # "all capital letters": 1 of 2 meaningful words must not be enough.
+    _use_corpus(monkeypatch, {
+        "p-style": _payload("docC", 0, "Constants are written in all capital letters with underscores."),
+    })
+    results = await run("What is the capital of Australia?", {}, strategy="hybrid")
+    assert "p-style" not in [r["chunk_id"] for r in results]
+
+    _use_corpus(monkeypatch, {
+        "p-geo": _payload("docC", 1, "Canberra is the capital of Australia."),
+    })
+    results = await run("What is the capital of Australia?", {}, strategy="hybrid")
+    assert "p-geo" in [r["chunk_id"] for r in results]
+
+
 @pytest.mark.asyncio
 async def test_stopword_only_overlap_does_not_add_bm25_candidates():
     # Every chunk contains "the"/"is", but those are not meaningful terms.

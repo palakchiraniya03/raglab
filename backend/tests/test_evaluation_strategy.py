@@ -103,7 +103,7 @@ def test_compare_script_scores_with_context_cut(monkeypatch):
         return {"results": responses[query], "retrieval_strategy": strategy}, 0.01
 
     monkeypatch.setattr(script, "search", fake_search)
-    summary, cases = script.run_strategy("http://x", QUESTIONS, "hybrid", top_k=5, context_k=3)
+    summary, cases = script.run_all("http://x", QUESTIONS, ["hybrid"], top_k=5, context_k=3)["hybrid"]
 
     q1, q2, q3 = cases
     assert q1["returned"] == 3                     # 4th chunk is beyond the context cut
@@ -123,5 +123,72 @@ def test_compare_script_flags_backend_fallback(monkeypatch):
         return {"results": [], "retrieval_strategy": "dense", "retrieval_note": "BM25 down"}, 0.01
 
     monkeypatch.setattr(script, "search", fake_search)
-    summary, _ = script.run_strategy("http://x", QUESTIONS, "hybrid", top_k=5, context_k=3)
+    summary, _ = script.run_all("http://x", QUESTIONS, ["hybrid"], top_k=5, context_k=3)["hybrid"]
     assert summary["notes"] and "BM25 down" in summary["notes"][0]
+
+
+def test_compare_script_interleaves_strategies_per_question(monkeypatch):
+    script = _load_script()
+    calls = []
+
+    def fake_search(base_url, query, strategy, top_k):
+        calls.append((query, strategy))
+        return {"results": [], "retrieval_strategy": strategy}, 0.01
+
+    monkeypatch.setattr(script, "search", fake_search)
+    runs = script.run_all("http://x", QUESTIONS, ["dense", "hybrid"], top_k=5, context_k=3)
+
+    timed = calls[2:]  # the first two calls are the warm-ups
+    assert timed == [
+        ("What is BFS?", "dense"), ("What is BFS?", "hybrid"),     # dense first
+        ("What is DFS?", "hybrid"), ("What is DFS?", "dense"),     # order swapped
+        ("Capital of France?", "dense"), ("Capital of France?", "hybrid"),
+    ]
+    assert set(runs) == {"dense", "hybrid"} and len(runs["dense"][1]) == 3
+
+
+# ------------------------------------------- evidence-based benchmark format
+
+def test_evidence_matching_ignores_case_whitespace_and_checks_document():
+    script = _load_script()
+    ev = [{"document": "a.pdf", "text": "Dropout (rate = 0.5)"}]
+    assert script.evidence_matches(ev, "a.pdf", "with\nDropout   (rate = 0.5).")
+    assert script.evidence_matches(ev, "a.pdf", "DROPOUT (RATE = 0.5)")
+    assert not script.evidence_matches(ev, "b.pdf", "Dropout (rate = 0.5)")   # wrong document
+    assert not script.evidence_matches(ev, "a.pdf", "Dropout (rate = 0.3)")
+    assert script.evidence_matches([{"text": "x"}], "any.pdf", "x")           # no document = any
+
+
+def test_evidence_questions_scored_by_evidence_not_expected_terms():
+    script = _load_script()
+    q = {"id": "e1", "question": "q", "answerable": True,
+         "evidence": [{"document": "a.pdf", "text": "57.89%"}]}
+    good = {"text": "accuracy of 57.89%", "metadata": {"filename": "a.pdf"}}
+    other = {"text": "accuracy of 57.89%", "metadata": {"filename": "b.pdf"}}
+    noise = {"text": "unrelated", "metadata": {"filename": "a.pdf"}}
+    scored = script.score_case(q, [noise, other, good])
+    assert scored["hit"] and scored["mrr"] == pytest.approx(1 / 3)
+    assert scored["precision_at_k"] == pytest.approx(1 / 3)
+
+
+def test_validate_evidence_reports_missing_passages(monkeypatch):
+    script = _load_script()
+
+    def fake_http_json(url, body=None, timeout=120):
+        if url.endswith("/api/documents"):
+            return [{"document_id": "d1", "filename": "a.pdf"}]
+        return [{"text": "The  model reached 57.89%\naccuracy"}]
+
+    monkeypatch.setattr(script, "http_json", fake_http_json)
+    questions = [
+        {"id": "ok", "answerable": True, "evidence": [{"document": "a.pdf", "text": "reached 57.89% accuracy"}]},
+        {"id": "gone", "answerable": True, "evidence": [{"document": "a.pdf", "text": "not in the document"}]},
+        {"id": "nodoc", "answerable": True, "evidence": [{"document": "missing.pdf", "text": "x"}]},
+        {"id": "noev", "answerable": True, "evidence": []},
+        {"id": "refuse", "answerable": False, "evidence": []},
+    ]
+    problems = script.validate_evidence("http://x", questions)
+    assert len(problems) == 3
+    assert any("gone" in p for p in problems)
+    assert any("missing.pdf" in p for p in problems)
+    assert any("noev" in p and "no evidence" in p for p in problems)
