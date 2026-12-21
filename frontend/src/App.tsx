@@ -48,6 +48,10 @@ interface RetrievalResult {
   bm25_rank?: number | null
   bm25_score?: number | null
   rrf_score?: number | null
+  // hybrid_rerank-only diagnostics
+  rerank_score?: number | null
+  rerank_rank?: number | null
+  hybrid_rank?: number | null
   metadata: {
     document_id: string
     filename: string
@@ -65,11 +69,14 @@ interface ReproducibilityInfo {
   temperature: number
 }
 
-type RetrievalStrategy = 'dense' | 'hybrid'
+type RetrievalStrategy = 'dense' | 'hybrid' | 'hybrid_rerank'
+
+const STRATEGY_OPTIONS: RetrievalStrategy[] = ['dense', 'hybrid', 'hybrid_rerank']
 
 const STRATEGY_LABELS: Record<string, string> = {
   dense: 'Dense search',
   hybrid: 'Hybrid search (dense + BM25)',
+  hybrid_rerank: 'Hybrid + rerank (cross-encoder)',
 }
 
 interface ChatMessage {
@@ -272,7 +279,7 @@ function SourceCard({ source, query, index, id }: { source: RetrievalResult, que
           {source.metadata.page !== null && <span>Page {source.metadata.page}</span>}
           <span>Chunk {source.metadata.chunk_index}</span>
           <span className="text-emerald-500/80 font-medium">
-            {source.rrf_score != null ? `RRF ${source.rrf_score.toFixed(4)}` : `Score ${source.score.toFixed(3)}`}
+            {source.rerank_score != null ? `Rerank ${source.rerank_score.toFixed(2)}` : source.rrf_score != null ? `RRF ${source.rrf_score.toFixed(4)}` : `Score ${source.score.toFixed(3)}`}
           </span>
        </div>
 
@@ -334,8 +341,11 @@ function RetrievalInspector({ query, sources, strategy }: { query: string, sourc
                <div className="mt-3">
                  <span className="text-gray-500 mr-2">Strategy</span>
                  <span className="text-gray-200">{STRATEGY_LABELS[strategy] ?? strategy}</span>
-                 {strategy === 'hybrid' && (
+                 {(strategy === 'hybrid' || strategy === 'hybrid_rerank') && (
                    <div className="mt-1 text-[12px] text-gray-500">Dense and BM25 rankings fused with Reciprocal Rank Fusion: score = sum of 1 / (k + rank), k = 60 by default.</div>
+                 )}
+                 {strategy === 'hybrid_rerank' && (
+                   <div className="mt-1 text-[12px] text-gray-500">The top fused candidates were then reordered by a cross-encoder that reads the question and each chunk together.</div>
                  )}
                </div>
              )}
@@ -371,6 +381,18 @@ function RetrievalInspector({ query, sources, strategy }: { query: string, sourc
                           <span>RRF score</span>
                           <span>{src.rrf_score.toFixed(4)}</span>
                         </div>
+                        {src.rerank_score != null && (
+                          <>
+                            <div className="flex justify-between max-w-[280px]">
+                              <span>Rank before rerank</span>
+                              <span>{src.hybrid_rank ?? 'n/a'}</span>
+                            </div>
+                            <div className="flex justify-between max-w-[280px] text-gray-300">
+                              <span>Reranker score</span>
+                              <span>{src.rerank_score.toFixed(3)}</span>
+                            </div>
+                          </>
+                        )}
                       </>
                     ) : (
                       <>
@@ -457,14 +479,14 @@ function EvaluationDashboard() {
           </div>
           <div className="flex items-center gap-3">
             <div className="flex gap-1 bg-[#262626] border border-white/5 rounded-lg p-1">
-              {(['dense', 'hybrid'] as RetrievalStrategy[]).map(s => (
+              {STRATEGY_OPTIONS.map(s => (
                 <button
                   key={s}
                   onClick={() => setEvalStrategy(s)}
                   disabled={loading}
                   className={`px-3 py-1 rounded-md text-[12px] font-medium transition-colors disabled:cursor-not-allowed ${evalStrategy === s ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200'}`}
                 >
-                  {s === 'dense' ? 'Dense' : 'Hybrid'}
+                  {s === 'dense' ? 'Dense' : s === 'hybrid' ? 'Hybrid' : 'Hybrid + Rerank'}
                 </button>
               ))}
             </div>
@@ -926,7 +948,7 @@ function App() {
   const [askError, setAskError] = useState<string | null>(null)
   const [operation, setOperation] = useState<'ask' | 'compare'>('ask')
   const [strategy, setStrategy] = useState<RetrievalStrategy>(() =>
-    localStorage.getItem('raglab_retrieval_strategy') === 'hybrid' ? 'hybrid' : 'dense'
+    STRATEGY_OPTIONS.find(s => s === localStorage.getItem('raglab_retrieval_strategy')) ?? 'dense'
   )
 
   useEffect(() => {
@@ -1478,6 +1500,13 @@ function App() {
                          className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${strategy === 'hybrid' ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-[#303030]'}`}
                        >
                           Hybrid Search
+                       </button>
+                       <button
+                         onClick={() => setStrategy('hybrid_rerank')}
+                         title="Hybrid search, then a cross-encoder reorders the top candidates (more accurate ranking, about 1 second slower on CPU)"
+                         className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${strategy === 'hybrid_rerank' ? 'bg-[#404040] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-[#303030]'}`}
+                       >
+                          Hybrid + Rerank
                        </button>
                      </div>
                    </div>

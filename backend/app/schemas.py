@@ -37,7 +37,7 @@ class RetrievalRequest(BaseModel):
     document_id: Optional[str] = None
     operation: str = "ask"
     # None = use the configured default (settings.RETRIEVAL_STRATEGY)
-    strategy: Optional[Literal["dense", "hybrid"]] = None
+    strategy: Optional[Literal["dense", "hybrid", "hybrid_rerank"]] = None
 
 class RetrievalResult(BaseModel):
     text: str
@@ -51,6 +51,10 @@ class RetrievalResult(BaseModel):
     bm25_rank: Optional[int] = None
     bm25_score: Optional[float] = None
     rrf_score: Optional[float] = None
+    # hybrid_rerank only: cross-encoder score, new rank, and the rank before reranking
+    rerank_score: Optional[float] = None
+    rerank_rank: Optional[int] = None
+    hybrid_rank: Optional[int] = None
     metadata: dict
 
 class RetrievalResponse(BaseModel):
@@ -58,6 +62,7 @@ class RetrievalResponse(BaseModel):
     results: List[RetrievalResult]
     retrieval_strategy: Optional[str] = None
     retrieval_note: Optional[str] = None
+    rerank_latency: Optional[float] = None  # seconds spent reranking (None = not attempted)
 
 class GenerationRequest(BaseModel):
     prompt: str
@@ -77,7 +82,8 @@ class RAGResponse(BaseModel):
     # Strategy actually used (may be "dense" if hybrid was requested but BM25 was unavailable)
     retrieval_strategy: Optional[str] = None
     retrieval_note: Optional[str] = None
-    retrieval_latency: Optional[float] = None  # seconds spent in retrieval
+    retrieval_latency: Optional[float] = None  # seconds spent in retrieval (includes reranking)
+    rerank_latency: Optional[float] = None  # seconds of that spent reranking (None = not attempted)
 
 
 class ChunkEvalInfo(BaseModel):

@@ -34,6 +34,7 @@ async def ask_question(request: RetrievalRequest):
         retrieved_chunks, "strategy", request.strategy or settings.RETRIEVAL_STRATEGY
     )
     retrieval_note = getattr(retrieved_chunks, "note", None)
+    rerank_latency = getattr(retrieved_chunks, "rerank_latency", None)
 
     # Format sources
     sources = []
@@ -50,6 +51,9 @@ async def ask_question(request: RetrievalRequest):
                 bm25_rank=chunk.get("bm25_rank"),
                 bm25_score=chunk.get("bm25_score"),
                 rrf_score=chunk.get("rrf_score"),
+                rerank_score=chunk.get("rerank_score"),
+                rerank_rank=chunk.get("rerank_rank"),
+                hybrid_rank=chunk.get("hybrid_rank"),
                 metadata=chunk["metadata"]
             )
         )
@@ -69,6 +73,7 @@ async def ask_question(request: RetrievalRequest):
             retrieval_strategy=retrieval_strategy,
             retrieval_note=retrieval_note,
             retrieval_latency=retrieval_latency,
+            rerank_latency=rerank_latency,
         )
 
     # 3. Build context string
@@ -171,4 +176,5 @@ async def ask_question(request: RetrievalRequest):
         retrieval_strategy=retrieval_strategy,
         retrieval_note=retrieval_note,
         retrieval_latency=retrieval_latency,
+        rerank_latency=rerank_latency,
     )

@@ -1,17 +1,19 @@
+import asyncio
 import logging
 import math
 import re
+import time
 from typing import List, Dict, Any, Optional
 
 from app.services.embeddings import embed_text, EmbeddingError
 from app.services.vector_storage import search_vectors, VectorStorageError
-from app.services import bm25_store
+from app.services import bm25_store, reranker
 from app.services.bm25 import tokenize as bm25_tokenize
 from app.services.fusion import reciprocal_rank_fusion
 
 logger = logging.getLogger("raglab.retrieval")
 
-STRATEGIES = ("dense", "hybrid")
+STRATEGIES = ("dense", "hybrid", "hybrid_rerank")
 
 
 class RetrievalError(Exception):
@@ -22,13 +24,16 @@ class RetrievalResults(list):
     """A list of result dicts that also records how they were retrieved.
 
     ``strategy`` is the strategy actually used; ``note`` explains a fallback
-    (e.g. hybrid requested but the BM25 index was unavailable).
+    (e.g. hybrid requested but the BM25 index was unavailable, or reranking
+    failed). ``rerank_latency`` (seconds) is set whenever reranking was attempted.
     """
 
-    def __init__(self, items=(), strategy: str = "dense", note: Optional[str] = None):
+    def __init__(self, items=(), strategy: str = "dense", note: Optional[str] = None,
+                 rerank_latency: Optional[float] = None):
         super().__init__(items)
         self.strategy = strategy
         self.note = note
+        self.rerank_latency = rerank_latency
 
 
 STOP_WORDS = {"what", "is", "the", "of", "a", "an", "are", "was", "were",
@@ -165,6 +170,9 @@ async def search_chunks(
         "dense"  - embeds the query and searches Qdrant (original behaviour).
         "hybrid" - dense candidates + BM25 candidates fused with Reciprocal
                    Rank Fusion. Falls back to dense if BM25 is unavailable.
+        "hybrid_rerank" - the top RERANK_CANDIDATES fused hybrid results are
+                   reordered by a cross-encoder. Falls back to hybrid (and says
+                   so) if the reranker is unavailable.
         None     - use settings.RETRIEVAL_STRATEGY (default "dense").
     """
     if not query or not query.strip():
@@ -183,6 +191,9 @@ async def search_chunks(
 
     if resolved == "hybrid":
         return _hybrid_search(query, query_vector, top_k, document_id)
+
+    if resolved == "hybrid_rerank":
+        return await _hybrid_rerank_search(query, query_vector, top_k, document_id)
 
     return RetrievalResults(
         [item for _, item in _dense_search(query, query_vector, top_k, document_id)],
@@ -319,3 +330,56 @@ def _hybrid_search(query: str, query_vector: List[float], top_k: int,
         })
 
     return RetrievalResults(results, strategy="hybrid")
+
+
+async def _hybrid_rerank_search(query: str, query_vector: List[float], top_k: int,
+                                document_id: Optional[str]) -> RetrievalResults:
+    """Hybrid retrieval, then a cross-encoder reorders the top candidates.
+
+    * Candidates are the top ``max(top_k, RERANK_CANDIDATES)`` fused hybrid
+      results, so the candidate set (and its coverage rules) is exactly what the
+      plain hybrid strategy produces.
+    * The reranker only reorders; it never adds chunks. Results keep their hybrid
+      diagnostics and gain ``rerank_score``, ``rerank_rank`` and ``hybrid_rank``.
+    * If reranking fails for any reason the plain hybrid top_k is returned with
+      ``strategy == "hybrid"`` and an explanatory note, so a fallback is never
+      reported as a successful rerank. If hybrid itself had already degraded to
+      dense (BM25 unavailable) there is nothing to rerank and that result is
+      returned as is.
+    """
+    from app.config import settings
+
+    candidate_count = max(top_k, settings.RERANK_CANDIDATES)
+    candidates = _hybrid_search(query, query_vector, candidate_count, document_id)
+
+    if candidates.strategy != "hybrid":
+        note = f"{candidates.note} Reranking was not applied." if candidates.note else "Reranking was not applied."
+        return RetrievalResults(list(candidates)[:top_k], strategy=candidates.strategy, note=note)
+
+    items = list(candidates)
+    if not items:
+        return RetrievalResults([], strategy="hybrid_rerank")
+
+    start = time.perf_counter()
+    try:
+        scores = await asyncio.to_thread(reranker.rerank, query, [item["text"] for item in items])
+    except Exception as e:  # RerankerError, or anything unexpected: never break answering
+        elapsed = time.perf_counter() - start
+        note = f"Reranking unavailable ({e}); used hybrid retrieval."
+        logger.warning(note)
+        return RetrievalResults(items[:top_k], strategy="hybrid", note=note, rerank_latency=elapsed)
+    elapsed = time.perf_counter() - start
+
+    # Highest score first; ties keep the hybrid (RRF) order so results are deterministic.
+    order = sorted(range(len(items)), key=lambda i: (-scores[i], i))
+    results = []
+    for new_rank, i in enumerate(order[:top_k], start=1):
+        results.append({
+            **items[i],
+            "score": scores[i],
+            "final_score": scores[i],
+            "rerank_score": scores[i],
+            "rerank_rank": new_rank,
+            "hybrid_rank": i + 1,
+        })
+    return RetrievalResults(results, strategy="hybrid_rerank", rerank_latency=elapsed)

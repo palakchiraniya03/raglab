@@ -192,3 +192,79 @@ def test_validate_evidence_reports_missing_passages(monkeypatch):
     assert any("gone" in p for p in problems)
     assert any("missing.pdf" in p for p in problems)
     assert any("noev" in p and "no evidence" in p for p in problems)
+
+
+# ------------------------------------------- three strategies, wins/losses
+
+def test_sign_test_p_value():
+    script = _load_script()
+    assert script.sign_test_p(0, 0) == 1.0
+    assert script.sign_test_p(6, 2) == pytest.approx(0.2891, abs=1e-3)   # the public-benchmark hybrid vs dense split
+    assert script.sign_test_p(8, 0) == pytest.approx(0.0078, abs=1e-3)
+    assert script.sign_test_p(3, 3) == 1.0
+
+
+def test_compare_pair_counts_wins_and_losses():
+    script = _load_script()
+    case = lambda i, hit, mrr, p=0.33: {"id": i, "answerable": True, "hit": hit, "mrr": mrr, "precision_at_k": p, "question": i}
+    base = [case("a", False, 0.0), case("b", True, 1.0), case("c", True, 0.5), case("d", True, 1.0),
+            {"id": "u1", "answerable": False, "refused": False, "question": "u1"},
+            {"id": "u2", "answerable": False, "refused": True, "question": "u2"}]
+    new = [case("a", True, 0.5), case("b", False, 0.0), case("c", True, 1.0), case("d", True, 1.0),
+           {"id": "u1", "answerable": False, "refused": True, "question": "u1"},
+           {"id": "u2", "answerable": False, "refused": False, "question": "u2"}]
+    d = script.compare_pair(base, new)
+    assert d["hit_gained"] == ["a"] and d["hit_lost"] == ["b"]
+    assert d["mrr_better"] == ["a", "c"] and d["mrr_worse"] == ["b"]
+    assert [b["id"] for b, _ in d["changed"]] == ["a", "b", "c"]
+    assert d["refusal_gained"] == ["u1"] and d["refusal_lost"] == ["u2"]
+
+
+def _three_way(monkeypatch, rerank_available=True):
+    script = _load_script()
+    chunks = {
+        "dense": [_chunk("noise"), _chunk("BFS uses a queue")],
+        "hybrid": [_chunk("BFS uses a queue"), _chunk("noise")],
+        "hybrid_rerank": [_chunk("BFS uses a queue"), _chunk("noise")],
+    }
+
+    def fake_search(base_url, query, strategy, top_k):
+        if query != "What is BFS?":
+            return {"results": [], "retrieval_strategy": strategy}, 0.01
+        used = strategy if (rerank_available or strategy != "hybrid_rerank") else "hybrid"
+        data = {"results": chunks[used], "retrieval_strategy": used}
+        if strategy == "hybrid_rerank":
+            data["rerank_latency"] = 0.5
+            if used != strategy:
+                data["retrieval_note"] = "Reranking unavailable (offline); used hybrid retrieval."
+        return data, 0.9 if strategy == "hybrid_rerank" else 0.4
+
+    monkeypatch.setattr(script, "search", fake_search)
+    return script, script.run_all("http://x", QUESTIONS, ["dense", "hybrid", "hybrid_rerank"], top_k=5, context_k=3)
+
+
+def test_three_strategy_run_reports_rerank_latency_and_pairwise_results(monkeypatch, capsys):
+    script, runs = _three_way(monkeypatch)
+    assert list(runs) == ["dense", "hybrid", "hybrid_rerank"]
+    rr = runs["hybrid_rerank"][0]
+    assert rr["reranked_queries"] == 1 and rr["avg_rerank_ms"] == pytest.approx(500)
+    assert runs["dense"][0]["avg_rerank_ms"] is None and rr["fallbacks"] == 0
+
+    args = type("A", (), {"top_k": 5, "context_k": 3})()
+    script.print_report(runs, args)
+    out = capsys.readouterr().out
+    assert "| Metric | Dense | Hybrid | Hybrid+Rerank |" in out
+    assert "Avg reranking latency (ms)" in out and "500" in out
+    assert "Hybrid vs Dense" in out and "Hybrid+Rerank vs Hybrid" in out and "Hybrid+Rerank vs Dense" in out
+    assert "sign-test" in out
+
+
+def test_rerank_fallback_is_counted_and_never_credited_as_reranked(monkeypatch, capsys):
+    script, runs = _three_way(monkeypatch, rerank_available=False)
+    rr = runs["hybrid_rerank"][0]
+    assert rr["fallbacks"] >= 1
+    # The fake backend reports a rerank time even for the failed attempt; it must not count.
+    assert rr["reranked_queries"] == 0 and rr["avg_rerank_ms"] is None
+    assert any("backend used hybrid" in n and "offline" in n for n in rr["notes"])
+    script.print_report(runs, type("A", (), {"top_k": 5, "context_k": 3})())
+    assert "WARNING (hybrid_rerank)" in capsys.readouterr().out

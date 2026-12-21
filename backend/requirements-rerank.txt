@@ -1,0 +1,8 @@
+# Optional: enables the "hybrid_rerank" retrieval strategy (cross-encoder reranking).
+# Install on top of the core requirements:
+#     pip install -r requirements-rerank.txt
+# Without it the app works normally; selecting hybrid_rerank falls back to hybrid and says so.
+# Note: when installed, qdrant-client imports the FastEmbed package at startup (~30 MB RSS);
+# the cross-encoder model itself is only loaded the first time hybrid_rerank is used.
+-r requirements.txt
+fastembed==0.10.0
