@@ -4,8 +4,8 @@
 // text. Nothing here may suggest that an answer has been fact-checked. Every function accepts
 // partial, null or unknown data (older responses, saved chats, future backend versions).
 //
-// This file must stay free of imports other than types, so that it can also be run by
-// `node --test` directly.
+// This file must stay free of imports other than types: the tests compile it (and nothing else)
+// to plain JavaScript with `tsc -p tsconfig.test.json` and run the output with `node --test`.
 
 export type GroundingStatus = 'not_checked' | 'supported' | 'warning' | 'rejected'
 export type FindingSeverity = 'info' | 'warning' | 'failure'
@@ -103,11 +103,11 @@ export function statusPresentation(status: NormalizedGrounding['status']): Statu
       return { label: 'Terms found in sources', tone: 'good',
         summary: 'The names, numbers and dates in the answer were found in the retrieved text.' }
     case 'warning':
-      return { label: 'Check this answer', tone: 'caution',
-        summary: 'Some terms or citations in the answer could not be matched to the retrieved text.' }
+      return { label: 'Evidence needs review', tone: 'caution',
+        summary: 'Evidence needs review. Some terms or citations could not be fully matched to the retrieved text.' }
     case 'rejected':
-      return { label: 'Terms not found in sources', tone: 'bad',
-        summary: 'Key terms from the question or the answer do not appear in the retrieved text.' }
+      return { label: 'Evidence check failed', tone: 'bad',
+        summary: 'Evidence check failed. See the details for what could not be matched to the retrieved text.' }
     case 'not_checked':
       return { label: 'Not checked', tone: 'neutral', summary: 'The answer was not checked against the retrieved text.' }
     default:

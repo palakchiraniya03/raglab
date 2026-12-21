@@ -32,7 +32,7 @@ function FindingList({ title, items }: { title: string, items: DescribedFinding[
       <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-1.5">{title}</div>
       <ul className="flex flex-col gap-1">
         {items.map((f, i) => (
-          <li key={`${f.code}-${i}`} className={`text-[12.5px] leading-snug ${SEVERITY_TEXT[f.severity]}`}>
+          <li key={`${f.code}-${i}`} className={`text-[12.5px] leading-snug break-words ${SEVERITY_TEXT[f.severity]}`}>
             {f.text}
           </li>
         ))}

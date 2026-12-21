@@ -74,7 +74,22 @@ test('all four statuses have distinct, honest labels', () => {
   const all = (['supported', 'warning', 'rejected', 'not_checked'] as const).map(s => statusPresentation(s))
   assert.deepEqual(all.map(s => s.tone), ['good', 'caution', 'bad', 'neutral'])
   assert.equal(new Set(all.map(s => s.label)).size, 4)
-  assert.deepEqual(all.map(s => s.label), ['Terms found in sources', 'Check this answer', 'Terms not found in sources', 'Not checked'])
+  assert.deepEqual(all.map(s => s.label), ['Terms found in sources', 'Evidence needs review', 'Evidence check failed', 'Not checked'])
+})
+
+test('warning and rejected summaries stay neutral about the cause', () => {
+  const warning = statusPresentation('warning').summary
+  const rejected = statusPresentation('rejected').summary
+  assert.match(warning, /^Evidence needs review\./)
+  assert.match(rejected, /^Evidence check failed\./)
+  // A warning may come from the question alone, and a rejection may be a bad citation only.
+  assert.doesNotMatch(warning, /\banswer\b/i)
+  assert.doesNotMatch(rejected, /do(es)? not appear|not found|missing|key terms/i)
+  // The pill labels are neutral about the cause too; supported and not_checked keep their labels.
+  assert.equal(statusPresentation('warning').label, 'Evidence needs review')
+  assert.equal(statusPresentation('rejected').label, 'Evidence check failed')
+  assert.equal(statusPresentation('supported').label, 'Terms found in sources')
+  assert.equal(statusPresentation('not_checked').label, 'Not checked')
 })
 
 test('no wording claims that an answer is verified or true', () => {
