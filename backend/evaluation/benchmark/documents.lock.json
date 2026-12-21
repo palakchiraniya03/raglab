@@ -1,0 +1,38 @@
+{
+  "_comment": "Source documents of the public benchmark. fetch_documents.py downloads each url and refuses any file whose SHA-256 or size differs. The PEP 8 url is pinned to a commit, not to a moving branch. The files are saved locally under docs/ and are not stored in this repository.",
+  "retrieved": "2026-12-21",
+  "documents": [
+    {
+      "file": "rfc8259.txt",
+      "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259.txt",
+      "sha256": "61a5378f4255c720beb2a4b4a63b29540147c140f36988bf086291989b4cd2d7",
+      "bytes": 28360,
+      "chunks_at_1000_150": 34
+    },
+    {
+      "file": "rfc7519.txt",
+      "title": "RFC 7519: JSON Web Token (JWT)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+      "sha256": "fecd930e9ccf2276b95c0017c6c4ff5d09352e4bc3c7629946447894e0f97248",
+      "bytes": 63039,
+      "chunks_at_1000_150": 74
+    },
+    {
+      "file": "rfc6902.txt",
+      "title": "RFC 6902: JavaScript Object Notation (JSON) Patch",
+      "url": "https://www.rfc-editor.org/rfc/rfc6902.txt",
+      "sha256": "ded8fa1754ab1566fd72611c9d5bcde931cd2bdf8351889e2ef5b50efdf1eed4",
+      "bytes": 26405,
+      "chunks_at_1000_150": 31
+    },
+    {
+      "file": "pep-0008.txt",
+      "title": "PEP 8: Style Guide for Python Code (reStructuredText source)",
+      "url": "https://raw.githubusercontent.com/python/peps/5514795ade79a5bf6f3c08c562b02689d0a9feb2/peps/pep-0008.rst",
+      "sha256": "6028935c6cb2c674d5f4d512c7ba6ce2923713b1c47ce1a78adc690db817fc5d",
+      "bytes": 50796,
+      "chunks_at_1000_150": 60
+    }
+  ]
+}

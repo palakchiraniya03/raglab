@@ -12,4 +12,15 @@ backend/qdrant_data/
 .pytest_cache/
 backend/activity_logs/
 backend/bm25_index/
-backend/evaluation/benchmark/
+# Benchmark: publish the questions, tooling and the stored reference results; everything
+# else in this folder (downloaded third-party documents, local runs, pilot data) stays local.
+backend/evaluation/benchmark/*
+!backend/evaluation/benchmark/README.md
+!backend/evaluation/benchmark/ENVIRONMENT.md
+!backend/evaluation/benchmark/questions_public.json
+!backend/evaluation/benchmark/documents.lock.json
+!backend/evaluation/benchmark/fetch_documents.py
+!backend/evaluation/benchmark/ingest_benchmark.py
+!backend/evaluation/benchmark/summarize_results.py
+!backend/evaluation/benchmark/results_public_rerank.json
+!backend/evaluation/benchmark/results_summary.json

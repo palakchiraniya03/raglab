@@ -1,0 +1,1046 @@
+[
+  {
+    "id": "p001",
+    "type": "exact_term",
+    "question": "What is the media type for JSON text?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "The media type for JSON text is application/json."
+      }
+    ]
+  },
+  {
+    "id": "p002",
+    "type": "definition",
+    "question": "What kinds of tokens make up a JSON text?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "The set of tokens includes six structural characters, strings, numbers, and three literal names."
+      }
+    ]
+  },
+  {
+    "id": "p003",
+    "type": "detail",
+    "question": "Do JSON literal names have to be lowercase?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "The literal names MUST be lowercase."
+      }
+    ]
+  },
+  {
+    "id": "p004",
+    "type": "numeric",
+    "question": "Which range of integers is interoperable for JSON numbers?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "[-(2**53)+1, (2**53)-1]"
+      }
+    ]
+  },
+  {
+    "id": "p005",
+    "type": "detail",
+    "question": "Which character encoding must JSON text exchanged between systems use?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "MUST be encoded using UTF-8"
+      }
+    ]
+  },
+  {
+    "id": "p006",
+    "type": "detail",
+    "question": "May an implementation add a byte order mark to network-transmitted JSON?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "Implementations MUST NOT add a byte order mark (U+FEFF) to the beginning"
+      }
+    ]
+  },
+  {
+    "id": "p007",
+    "type": "paraphrase",
+    "question": "Why is it dangerous to parse JSON by passing it to a language's evaluation function?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "This generally constitutes an unacceptable security risk"
+      }
+    ]
+  },
+  {
+    "id": "p008",
+    "type": "detail",
+    "question": "Should the names inside a JSON object be unique?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "The names within an object SHOULD be unique."
+      }
+    ]
+  },
+  {
+    "id": "p009",
+    "type": "paraphrase",
+    "question": "What happens when a JSON object contains the same key more than once?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "When the names within an object are not unique, the behavior of software that receives such an object is unpredictable."
+      }
+    ]
+  },
+  {
+    "id": "p010",
+    "type": "definition",
+    "question": "How does the JSON specification define an array?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "An array is an ordered sequence of zero or more values."
+      }
+    ]
+  },
+  {
+    "id": "p011",
+    "type": "detail",
+    "question": "Are leading zeros allowed in JSON numbers?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "Leading zeros are not allowed."
+      }
+    ]
+  },
+  {
+    "id": "p012",
+    "type": "detail",
+    "question": "Are values like Infinity and NaN permitted in JSON?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "(such as Infinity and NaN) are not permitted."
+      }
+    ]
+  },
+  {
+    "id": "p013",
+    "type": "numeric",
+    "question": "How is the G clef character U+1D11E written as an escaped JSON string?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "\\uD834\\uDD1E"
+      }
+    ]
+  },
+  {
+    "id": "p014",
+    "type": "exact_term",
+    "question": "Which earlier RFC does RFC 8259 replace?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "This document replaces [RFC7159]."
+      }
+    ]
+  },
+  {
+    "id": "p015",
+    "type": "detail",
+    "question": "Which characters must be escaped inside a JSON string?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "quotation mark, reverse solidus, and the control characters (U+0000 through U+001F)"
+      }
+    ]
+  },
+  {
+    "id": "p016",
+    "type": "paraphrase",
+    "question": "Which primitive types can JSON represent?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "JSON can represent four primitive types (strings, numbers, booleans, and null)"
+      }
+    ]
+  },
+  {
+    "id": "p017",
+    "type": "detail",
+    "question": "Is a JSON parser allowed to accept extensions to the JSON grammar?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "A JSON parser MAY accept non-JSON forms or extensions."
+      }
+    ]
+  },
+  {
+    "id": "p018",
+    "type": "detail",
+    "question": "What must a JSON generator produce?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc8259.txt",
+        "text": "The resulting text MUST strictly conform to the JSON grammar."
+      }
+    ]
+  },
+  {
+    "id": "p019",
+    "type": "exact_term",
+    "question": "What Content-Type is used when sending a JSON Patch in an HTTP PATCH request?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "Content-Type: application/json-patch+json"
+      }
+    ]
+  },
+  {
+    "id": "p020",
+    "type": "exact_term",
+    "question": "Which values are allowed for the op member of a patch operation?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "Its value MUST be one of \"add\", \"remove\", \"replace\", \"move\", \"copy\", or \"test\""
+      }
+    ]
+  },
+  {
+    "id": "p021",
+    "type": "definition",
+    "question": "What does the JSON Patch test operation do?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "The \"test\" operation tests that a value at the target location is equal to a specified value."
+      }
+    ]
+  },
+  {
+    "id": "p022",
+    "type": "definition",
+    "question": "What does the replace operation do in JSON Patch?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "The \"replace\" operation replaces the value at the target location with a new value."
+      }
+    ]
+  },
+  {
+    "id": "p023",
+    "type": "detail",
+    "question": "Which two operations is replace functionally identical to?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "This operation is functionally identical to a \"remove\" operation for a value, followed immediately by an \"add\" operation at the same location with the replacement value."
+      }
+    ]
+  },
+  {
+    "id": "p024",
+    "type": "detail",
+    "question": "Can a value be moved into one of its own children?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "The \"from\" location MUST NOT be a proper prefix of the \"path\""
+      }
+    ]
+  },
+  {
+    "id": "p025",
+    "type": "detail",
+    "question": "What does using the dash character as an array index do in an add operation?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "this has the effect of appending the value to the array."
+      }
+    ]
+  },
+  {
+    "id": "p026",
+    "type": "detail",
+    "question": "What happens to the rest of a patch document when one operation fails?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "evaluation of the JSON Patch document SHOULD terminate and application of the entire patch document SHALL NOT be deemed successful."
+      }
+    ]
+  },
+  {
+    "id": "p027",
+    "type": "paraphrase",
+    "question": "Is applying a JSON Patch all-or-nothing?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "Note that the HTTP PATCH method is atomic, as per [RFC5789]."
+      }
+    ]
+  },
+  {
+    "id": "p028",
+    "type": "detail",
+    "question": "In what order are the operations of a patch applied?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "Operations are applied sequentially in the order they appear in the array."
+      }
+    ]
+  },
+  {
+    "id": "p029",
+    "type": "detail",
+    "question": "Does the order of members inside an operation object matter?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "the ordering of members in JSON objects is not significant"
+      }
+    ]
+  },
+  {
+    "id": "p030",
+    "type": "numeric",
+    "question": "Which operation inserts the value qux at index 1 of the foo array in the appendix example?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "{ \"op\": \"add\", \"path\": \"/foo/1\", \"value\": \"qux\" }"
+      }
+    ]
+  },
+  {
+    "id": "p031",
+    "type": "paraphrase",
+    "question": "Which web attack could expose a patch document containing sensitive data in older browsers?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "Cross-Site Request Forgery (CSRF) attack"
+      }
+    ]
+  },
+  {
+    "id": "p032",
+    "type": "detail",
+    "question": "Must the target location exist for a remove operation to succeed?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "The target location MUST exist for the operation to be successful."
+      }
+    ]
+  },
+  {
+    "id": "p033",
+    "type": "detail",
+    "question": "What does the copy operation do in JSON Patch?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc6902.txt",
+        "text": "The \"copy\" operation copies the value at a specified location to the target location."
+      }
+    ]
+  },
+  {
+    "id": "p034",
+    "type": "exact_term",
+    "question": "What does the exp claim identify?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "The \"exp\" (expiration time) claim identifies the expiration time on or after which the JWT MUST NOT be accepted for processing."
+      }
+    ]
+  },
+  {
+    "id": "p035",
+    "type": "exact_term",
+    "question": "What does the nbf claim mean?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "The \"nbf\" (not before) claim identifies the time before which the JWT MUST NOT be accepted for processing."
+      }
+    ]
+  },
+  {
+    "id": "p036",
+    "type": "exact_term",
+    "question": "What is the jti claim used for?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "to prevent the JWT from being replayed"
+      }
+    ]
+  },
+  {
+    "id": "p037",
+    "type": "exact_term",
+    "question": "What does the iss claim identify?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "The \"iss\" (issuer) claim identifies the principal that issued the JWT."
+      }
+    ]
+  },
+  {
+    "id": "p038",
+    "type": "detail",
+    "question": "What must happen if the processing principal is not listed in the aud claim?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "when this claim is present, then the JWT MUST be rejected."
+      }
+    ]
+  },
+  {
+    "id": "p039",
+    "type": "definition",
+    "question": "How is a NumericDate defined?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "A JSON numeric value representing the number of seconds from 1970-01-01T00:00:00Z UTC until the specified UTC date/time, ignoring leap seconds."
+      }
+    ]
+  },
+  {
+    "id": "p040",
+    "type": "definition",
+    "question": "What is an Unsecured JWT?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "A JWT whose claims are not integrity protected or encrypted."
+      }
+    ]
+  },
+  {
+    "id": "p041",
+    "type": "definition",
+    "question": "What is a Nested JWT?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "A JWT in which nested signing and/or encryption are employed."
+      }
+    ]
+  },
+  {
+    "id": "p042",
+    "type": "definition",
+    "question": "What is a StringOrURI value?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "any value containing a \":\" character MUST be a URI"
+      }
+    ]
+  },
+  {
+    "id": "p043",
+    "type": "detail",
+    "question": "Which signature algorithms must every conforming JWT implementation support?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "only HMAC SHA-256 (\"HS256\") and \"none\" MUST be implemented by conforming JWT implementations"
+      }
+    ]
+  },
+  {
+    "id": "p044",
+    "type": "detail",
+    "question": "How is an Unsecured JWT constructed?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "An Unsecured JWT is a JWS using the \"alg\" Header Parameter value \"none\" and with the empty string for its JWS Signature value"
+      }
+    ]
+  },
+  {
+    "id": "p045",
+    "type": "detail",
+    "question": "Do JWT implementations process the typ header parameter?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "This parameter is ignored by JWT implementations"
+      }
+    ]
+  },
+  {
+    "id": "p046",
+    "type": "detail",
+    "question": "Which cty value is required when a JWT is nested?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "this Header Parameter MUST be present; in this case, the value MUST be \"JWT\""
+      }
+    ]
+  },
+  {
+    "id": "p047",
+    "type": "paraphrase",
+    "question": "Why should a token be signed before it is encrypted?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "This prevents attacks in which the signature is stripped, leaving just an encrypted message"
+      }
+    ]
+  },
+  {
+    "id": "p048",
+    "type": "paraphrase",
+    "question": "What is the simplest way to avoid privacy problems with a JWT?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "Omitting privacy-sensitive information from a JWT is the simplest way of minimizing privacy issues."
+      }
+    ]
+  },
+  {
+    "id": "p049",
+    "type": "detail",
+    "question": "How is a JWT laid out as text?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "A JWT is represented as a sequence of URL-safe parts separated by period"
+      }
+    ]
+  },
+  {
+    "id": "p050",
+    "type": "detail",
+    "question": "What are the three classes of claim names?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "There are three classes of JWT Claim Names: Registered Claim Names, Public Claim Names, and Private Claim Names."
+      }
+    ]
+  },
+  {
+    "id": "p051",
+    "type": "detail",
+    "question": "How should a JWT parser handle duplicate claim names?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "JWT parsers MUST either reject JWTs with duplicate Claim Names or use a JSON parser that returns only the lexically last duplicate member name"
+      }
+    ]
+  },
+  {
+    "id": "p052",
+    "type": "detail",
+    "question": "What should an implementation do with claims it does not understand?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "all claims that are not understood by implementations MUST be ignored"
+      }
+    ]
+  },
+  {
+    "id": "p053",
+    "type": "detail",
+    "question": "Which algorithm is used to MAC the example JWT in the overview section?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "a JWT, and the JWT is a JWS that is MACed using the HMAC SHA-256 algorithm"
+      }
+    ]
+  },
+  {
+    "id": "p054",
+    "type": "exact_term",
+    "question": "What is the base64url encoding of the unsecured JWT header?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "eyJhbGciOiJub25lIn0"
+      }
+    ]
+  },
+  {
+    "id": "p055",
+    "type": "detail",
+    "question": "How much clock skew leeway may implementations allow?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "Implementers MAY provide for some small leeway, usually no more than a few minutes, to account for clock skew."
+      }
+    ]
+  },
+  {
+    "id": "p056",
+    "type": "detail",
+    "question": "What is the first check when validating a JWT?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "Verify that the JWT contains at least one period"
+      }
+    ]
+  },
+  {
+    "id": "p057",
+    "type": "detail",
+    "question": "Is support for encrypted JWTs mandatory?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "rfc7519.txt",
+        "text": "Support for encrypted JWTs is OPTIONAL."
+      }
+    ]
+  },
+  {
+    "id": "p058",
+    "type": "exact_term",
+    "question": "How many spaces should be used per indentation level?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Use 4 spaces per indentation level."
+      }
+    ]
+  },
+  {
+    "id": "p059",
+    "type": "numeric",
+    "question": "What is the maximum line length for code?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Limit all lines to a maximum of 79 characters."
+      }
+    ]
+  },
+  {
+    "id": "p060",
+    "type": "numeric",
+    "question": "What line length applies to docstrings and comments?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "the line length should be limited to 72 characters."
+      }
+    ]
+  },
+  {
+    "id": "p061",
+    "type": "detail",
+    "question": "How many blank lines should surround top-level function and class definitions?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Surround top-level function and class definitions with two blank lines."
+      }
+    ]
+  },
+  {
+    "id": "p062",
+    "type": "detail",
+    "question": "Should multiple modules be imported on a single line?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Imports should usually be on separate lines"
+      }
+    ]
+  },
+  {
+    "id": "p063",
+    "type": "detail",
+    "question": "In what order should imports be grouped?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "1. Standard library imports. 2. Related third party imports. 3. Local application/library specific imports."
+      }
+    ]
+  },
+  {
+    "id": "p064",
+    "type": "exact_term",
+    "question": "Which naming convention should class names follow?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Class names should normally use the CapWords convention."
+      }
+    ]
+  },
+  {
+    "id": "p065",
+    "type": "exact_term",
+    "question": "How should constants be named?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "written in all capital letters with underscores separating words"
+      }
+    ]
+  },
+  {
+    "id": "p066",
+    "type": "detail",
+    "question": "What suffix should exception names have?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "you should use the suffix \"Error\" on your exception names"
+      }
+    ]
+  },
+  {
+    "id": "p067",
+    "type": "paraphrase",
+    "question": "Which single letters should never be used as variable names?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Never use the characters 'l' (lowercase letter el)"
+      }
+    ]
+  },
+  {
+    "id": "p068",
+    "type": "detail",
+    "question": "How should comparisons to None be done?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Comparisons to singletons like None should always be done with"
+      }
+    ]
+  },
+  {
+    "id": "p069",
+    "type": "detail",
+    "question": "Why is a bare except clause discouraged?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "making it harder to interrupt a program with Control-C"
+      }
+    ]
+  },
+  {
+    "id": "p070",
+    "type": "detail",
+    "question": "Is it good style to assign a lambda expression directly to a name?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Always use a def statement instead of an assignment statement that binds a lambda expression directly to an identifier"
+      }
+    ]
+  },
+  {
+    "id": "p071",
+    "type": "detail",
+    "question": "What should be used instead of slicing to check for a string prefix?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "instead of string slicing to check for prefixes or suffixes."
+      }
+    ]
+  },
+  {
+    "id": "p072",
+    "type": "paraphrase",
+    "question": "Which indentation method does the style guide prefer, tabs or spaces?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Spaces are the preferred indentation method."
+      }
+    ]
+  },
+  {
+    "id": "p073",
+    "type": "paraphrase",
+    "question": "Which kind of consistency does the style guide rank highest?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Consistency within one module or function is the most important."
+      }
+    ]
+  },
+  {
+    "id": "p074",
+    "type": "detail",
+    "question": "Where should the closing quotes of a multiline docstring go?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "that ends a multiline docstring should be on a line by itself"
+      }
+    ]
+  },
+  {
+    "id": "p075",
+    "type": "detail",
+    "question": "What naming rule applies to Python package names?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Python packages should also have short, all-lowercase names, although the use of underscores is discouraged."
+      }
+    ]
+  },
+  {
+    "id": "p076",
+    "type": "detail",
+    "question": "How should comments that disagree with the code be treated?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Comments that contradict the code are worse than no comments."
+      }
+    ]
+  },
+  {
+    "id": "p077",
+    "type": "detail",
+    "question": "When is a trailing comma mandatory?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "Trailing commas are usually optional, except they are mandatory when making a tuple of one element."
+      }
+    ]
+  },
+  {
+    "id": "p078",
+    "type": "detail",
+    "question": "What quote character should triple-quoted strings use?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "For triple-quoted strings, always use double quote characters"
+      }
+    ]
+  },
+  {
+    "id": "p079",
+    "type": "detail",
+    "question": "Why should wildcard imports be avoided?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "they make it unclear which names are present in the namespace"
+      }
+    ]
+  },
+  {
+    "id": "p080",
+    "type": "detail",
+    "question": "How do you trigger name mangling to avoid clashes with subclasses?",
+    "answerable": true,
+    "evidence": [
+      {
+        "document": "pep-0008.txt",
+        "text": "use two leading underscores to invoke Python's name mangling rules."
+      }
+    ]
+  },
+  {
+    "id": "p081",
+    "type": "unanswerable",
+    "question": "What is the maximum allowed size of a JWT in bytes?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p082",
+    "type": "unanswerable",
+    "question": "How does JSON Patch represent binary data such as images?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p083",
+    "type": "unanswerable",
+    "question": "What is the maximum nesting depth that JSON allows?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p084",
+    "type": "unanswerable",
+    "question": "What line length does PEP 8 recommend for Java code?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p085",
+    "type": "unanswerable",
+    "question": "Which text editor does PEP 8 recommend for Python development?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p086",
+    "type": "unanswerable",
+    "question": "How often should JWT signing keys be rotated?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p087",
+    "type": "unanswerable",
+    "question": "What is the Content-Length limit for an HTTP PATCH request?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p088",
+    "type": "unanswerable",
+    "question": "What minimum key length is required for HS256 secrets?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p089",
+    "type": "unanswerable",
+    "question": "Which JSON Schema keyword validates the length of a string?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p090",
+    "type": "unanswerable",
+    "question": "What is the capital of Australia?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p091",
+    "type": "unanswerable",
+    "question": "What is the boiling point of water at sea level?",
+    "answerable": false,
+    "evidence": []
+  },
+  {
+    "id": "p092",
+    "type": "unanswerable",
+    "question": "How do I install the requests library with pip?",
+    "answerable": false,
+    "evidence": []
+  }
+]
