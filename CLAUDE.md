@@ -1,7 +1,7 @@
 # CLAUDE.md: RAGLab project context
 
 Persistent context for future Claude Code sessions. Last verified against the repository on **2026-12-22**
-(branch `main`, HEAD `7d22509`). Treat this file as a map, not as proof: re-check anything that matters
+(branch `main`, HEAD `ca3c63b`). Treat this file as a map, not as proof: re-check anything that matters
 against the code, `git log` and `git status` before relying on it. User-facing documentation is `README.md`.
 
 ---
@@ -124,10 +124,10 @@ Files: `backend/evaluation/grounding/`. Nothing here may change checker behaviou
 
 | Milestone | Status |
 |---|---|
-| **M1** labelling spec + 46 seed cases | **Done, committed** (`22dfad7`). `LABELING.md` and `cases_seed.jsonl` are **frozen**. |
-| **M2** contract runner + CI test | **Done, committed** (`7d22509`). Seed result: 46/46 contracts match (conformance only, not factual correctness). |
-| **M3** dataset expansion (~270 target) | **In progress, uncommitted.** See below. |
-| **M4** metrics and baseline | **Minimal version done on the dev split only (uncommitted):** `metrics_m3.py` reports confusion matrix, precision/recall/specificity with Wilson 95% intervals, per-category agreement and a `B-lex` lexical baseline; ambiguous cases excluded from the headline. Not done: full abstention diagnostic table; test-split run (refused by the script until M6). |
+| **M1** labelling spec + 46 seed cases | **Done, committed and pushed** (`22dfad7`). `LABELING.md` and `cases_seed.jsonl` are **frozen**. |
+| **M2** contract runner + CI test | **Done, committed and pushed** (`7d22509`). Seed result: 46/46 contracts match (conformance only, not factual correctness). |
+| **M3** dataset expansion (~270 target) | **Done at 225 cases, committed and pushed** (`0e53e3d`); dev/test files not yet frozen. See below. |
+| **M4** metrics and baseline | **Minimal version done on the dev split only (pushed, `c7bcd2f`):** `metrics_m3.py` reports confusion matrix, precision/recall/specificity with Wilson 95% intervals, per-category agreement and a `B-lex` lexical baseline; ambiguous cases excluded from the headline. Not done: full abstention diagnostic table; test-split run (refused by the script until M6). |
 | **M5** Tier B | Not started. Real model answers; a 3-question timing pilot first, then (only with approval) about 70 generations with Ollama, transcripts and annotation. |
 | **M6** freeze and report | Not started. Single test-split run, results report, limitation ledger. |
 | **M7** B5 decision memo | Not started. Decision memo on grounding enforcement; **enforcement is not approved**. |
@@ -138,7 +138,7 @@ Files: `backend/evaluation/grounding/`. Nothing here may change checker behaviou
 - M3 pilot blind-review outputs (must stay unchanged): `second_pass_m3_pilot.json` `bebfe730e2f655ac8015a487cf69478c0f4158baa9c4c01d003aa62d7a3db109`; `second_pass_m3_pilot_v2.json` `ca191f820e166e9d8ded10cd1dfe4da734ed3d92626708b6cbe31ccfc1285f98`.
 - M3 dev/test files are **not yet frozen**; the 15 pilot lines inside them are byte-preserved (enforced by a test). Current prefixes (2026-12-22, after adjudication): `cases_m3_dev.jsonl` `32058629…`, `cases_m3_test.jsonl` `7f439723…`, `LABELING_M3.md` `88a2468f…`, `second_pass_m3_expansion.json` `4e6e0560…`. Recompute with `sha256sum` before quoting.
 
-**M3 state (as of 2026-12-22, all files uncommitted)**
+**M3 state (as of 2026-12-22, pushed)**
 - Files: `LABELING_M3.md` (addendum to the frozen spec), `m3_dataset.py` (validation, source reconstruction, blind packets, runner glue), `cases_m3_dev.jsonl`, `cases_m3_test.jsonl`,
   `second_pass_m3_*.json`, `tests/test_grounding_m3_dataset.py`, and a modified `run_contract.py` (contract made optional per case).
 - Size: 46 seed (dev only) + 15 pilot + 164 new = **225 cases, below the ~270 target** (stopped on quality, not padded). Dev file 94 cases (9 pilot + 85 new), test file 85 (6 pilot + 79 new).
@@ -247,7 +247,7 @@ npm run dev                              # http://localhost:5173
 - If a structural, source-integrity, split-leakage or rubric problem appears in dataset work, **stop and report** rather than work around it.
 
 **Repository state notes (2026-12-22)**
-- `main` is **2 commits ahead of `origin/main`** (`22dfad7`, `7d22509`, M1 and M2, unpushed). `models` exists locally and on origin, unmerged.
+- `main` and `origin/main` were in sync at `ca3c63b` after the 2026-12-22 push (M1 to M4 and the README refresh; CI run #11 passed). `models` exists locally and on origin, unmerged.
 - ` M backend/requirements.txt` shows as modified but has no content difference (line endings only; verified with `git diff --ignore-space-at-eol`).
 - Untracked scratch/leftover files to preserve: at the root `.git.zip`, `app_diff.txt`, `baseline_eval.json`, `baseline_eval_ps.json`, `corrupt_check.txt`, `eval_result.json`, `fix_encoding.py`, `fix_test.py`, `hit_test.py`, `non_ascii.txt`, `orig.tsx`, `original.tsx`, `patch.py`, `patch_eval.py`, `patch_vs.py`, `raglab-e2e-test.txt`, `raglab-smoke-test.txt`; `backend/after_eval.json`, `backend/check_hits.py`; `frontend/src/App.tsx.backup`.
 
@@ -262,3 +262,4 @@ npm run dev                              # http://localhost:5173
 **Update log**
 - 2026-12-22: created from a direct inspection of the repository (code, README, CI, Git history, working tree). M1 and M2 complete; M3 at 225 cases with the seven-case adjudication proposal and consistency sweep awaiting approval.
 - 2026-12-22 (later): seven-case adjudication applied; minimal M4 (`metrics_m3.py`, dev only) added; README refreshed; M3 dev/test hashes changed (recompute). Next planned: minimal M4 on dev, README refresh; nothing committed.
+- 2026-12-22 (later): everything above pushed (`ca3c63b`), CI green.
