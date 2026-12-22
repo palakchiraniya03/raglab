@@ -38,6 +38,7 @@ RAGLab runs locally on a CPU-only machine, without a cloud LLM, a paid API or a 
 - 📑 Numbered source evidence with relevant source passages
 - 🧪 Evaluation dashboard with retrieval, answer, refusal, and latency metrics, and a reproducible retrieval benchmark
 - 🛡️ Tamper-evident hash-chained activity audit trail
+- ✅ **Grounding check** on every answer: a model-free test of whether the answer's names, numbers and dates, and its `[Source N]` citations, appear in the retrieved text (it does not verify that an answer is true)
 - 💾 Persistent local chat history
 - 🔬 Experiments with retrieval `top_k` and document chunk size
 - 📴 Fully local/offline AI pipeline after model setup
@@ -106,7 +107,9 @@ Context builder
       ↓
 Gemma 3 1B
       ↓
-Answer + source evidence
+Grounding check (term presence, warn mode)
+      ↓
+Answer + source evidence + grounding status
 ```
 
 ---
@@ -328,6 +331,28 @@ The verification routine (`verify_activity_log` in `backend/app/services/activit
 
 ---
 
+## Answer grounding check
+
+After an answer is generated, RAGLab runs a deterministic, model-free check (`backend/app/services/grounding.py`, wired in by `grounding_adapter.py`). It looks at **terms**: names, acronyms, numbers, dates and `[Source N]` citation numbers.
+
+- **Premise check:** the question's terms against *all* retrieved chunks.
+- **Answer check:** the answer's terms and citations against the chunks the model was actually shown.
+- **Statuses:** `supported` ("terms found in sources"), `warning` ("evidence needs review"), `rejected` ("evidence check failed") and `not_checked` (for example a pure refusal). Findings list each missing term or bad citation. The chat shows the status as a badge.
+- **Mode:** `GROUNDING_MODE` is `warn` by default (report only), or `off`. `enforce` is accepted but currently behaves exactly like `warn`: **the answer is never changed or hidden.** The check fails open: an internal error becomes `not_checked`.
+
+**What `supported` means:** the checked terms are present in the evidence. It does **not** mean the answer is true or entailed by the evidence. An answer that rearranges facts that are all in the evidence ("Aldrin was the first to step onto the Moon") passes, and so does a wrong answer with no names, numbers or dates. Known false rejections include acronym expansion ("JSON Web Token" against "JWT"), ordinal words, two-digit years and slash dates.
+
+**How it was evaluated (development split only).** A hand-labelled grounding dataset lives in `backend/evaluation/grounding/` (46 frozen seed cases, plus 179 more in development and test files; the test file is held out and has not been run). On the 92 non-ambiguous *development* cases, `metrics_m3.py` compares the flag (status `warning` or worse) with the truth label:
+
+| | Precision | Recall | Specificity |
+|---|---:|---:|---:|
+| Grounding checker | 0.89 (95% CI 0.75-0.96) | 0.52 (0.39-0.64) | 0.87 |
+| Naive lexical baseline | 0.85 (0.74-0.92) | 0.76 (0.64-0.85) | 0.73 |
+
+Read this carefully: the checker is usually right when it flags, but it misses about half of the problem answers (it cannot see negations, swapped entities or invented lowercase words). The development cases were written by the author and deliberately include the checker's known blind spots, and labels are single-author plus an AI blind review, so these numbers show agreement with labels, not performance on real answers, and not an improvement. Run it with `python -I -X utf8 evaluation/grounding/metrics_m3.py` from `backend/`.
+
+---
+
 ## Evaluation
 
 RAGLab has two evaluation tools with different purposes.
@@ -341,6 +366,8 @@ RAGLab has two evaluation tools with different purposes.
 | Reproducible by others | No (needs the author's documents) | Yes (see the benchmark README) |
 
 The dashboard evaluates whether relevant sources were retrieved, whether expected terms appear in the generated answer (keyword matching, not a semantic judgement), whether the system refuses an unsupported question, and latency. It can be run for any of the three retrieval strategies. Each case has a timeout so that a stalled local generation cannot block the run.
+
+The grounding check has its own offline evaluation (see [Answer grounding check](#answer-grounding-check)); it is not part of the dashboard.
 
 Evaluation experiments showed that relevant document chunks could be retrieved successfully even when the lightweight Gemma 3 1B model did not always reproduce all expected terms in its final answer. This distinction between **retrieval quality** and **generation quality** is surfaced in the evaluation diagnostics.
 
@@ -445,7 +472,7 @@ cd backend
 python -m pytest tests -q
 ```
 
-The suite (318 tests at the time of writing) runs without Ollama or Qdrant services: external calls are mocked, and the real reranker model is never loaded. CI runs it twice, with and without `requirements-rerank.txt`. Frontend checks:
+The suite (709 tests at the time of writing) runs without Ollama or Qdrant services: external calls are mocked, and the real reranker model is never loaded. CI runs it twice, with and without `requirements-rerank.txt`. Frontend checks:
 
 ```bash
 cd frontend
@@ -479,6 +506,7 @@ Settings are read from environment variables or a `backend/.env` file (`backend/
 | `RERANK_CANDIDATES` | `10` | Fused candidates passed to the reranker |
 | `RERANK_CACHE_DIR` | unset | Model cache folder (FastEmbed default when unset) |
 | `RERANK_RETRY_SECONDS` | `60.0` | Wait before retrying after a failed model load |
+| `GROUNDING_MODE` | `warn` | Grounding check: `off`, `warn` or `enforce` (`enforce` currently behaves like `warn`) |
 | `MAX_UPLOAD_BYTES` | `26214400` (25 MB) | Largest accepted upload (HTTP 413 above it) |
 | `MAX_CHUNK_SIZE` | `8000` | Largest accepted `chunk_size` (characters) |
 | `CORS_ORIGINS` | localhost ports 5173 and 5174 | Allowed browser origins (JSON list) |
@@ -534,7 +562,7 @@ The response contains `document_id`, `filename`, `file_type`, `total_characters`
 - `strategy` is optional (`dense`, `hybrid` or `hybrid_rerank`; any other value is rejected with 422). When omitted, `RETRIEVAL_STRATEGY` is used.
 - `document_id` optionally restricts the search to one document.
 - `/api/rag/ask` also accepts `operation`: `ask` (default) or `compare`.
-- Responses report `retrieval_strategy` (the strategy that actually served the request, which can differ from the requested one after a fallback), `retrieval_note` (the reason for a fallback), and latencies. `/api/rag/ask` returns `answer`, `sources` and `reproducibility` (prompt, model, temperature). Each source carries its scores and, depending on the strategy, `dense_rank`, `bm25_rank`, `bm25_score`, `rrf_score`, `rerank_score`, `rerank_rank` and `hybrid_rank`.
+- Responses report `retrieval_strategy` (the strategy that actually served the request, which can differ from the requested one after a fallback), `retrieval_note` (the reason for a fallback), and latencies. `/api/rag/ask` returns `answer`, `sources`, `reproducibility` (prompt, model, temperature) and `grounding` (null when `GROUNDING_MODE` is `off` or `operation` is `compare`). Each source carries its scores and, depending on the strategy, `dense_rank`, `bm25_rank`, `bm25_score`, `rrf_score`, `rerank_score`, `rerank_rank` and `hybrid_rank`.
 - Many error responses currently include the underlying exception text. This is acceptable for local use and would need tightening before any wider exposure.
 
 ---
@@ -543,7 +571,7 @@ The response contains `document_id`, `filename`, `file_type`, `total_characters`
 
 ```text
 RAGLab/
-├── .github/workflows/ci.yml          CI: backend tests (with and without reranker), frontend lint + build
+├── .github/workflows/ci.yml          CI: backend tests (with and without reranker), frontend lint, test, build
 ├── backend/
 │   ├── app/
 │   │   ├── api/                      documents, retrieval, generation, rag, evaluation routes
@@ -558,6 +586,8 @@ RAGLab/
 │   │   │   ├── reranker.py           optional cross-encoder reranker (lazy, with fallback)
 │   │   │   ├── retrieval.py          dense / hybrid / hybrid_rerank strategies
 │   │   │   ├── generation.py         Ollama generation
+│   │   │   ├── grounding.py          term-presence grounding checks (pure functions)
+│   │   │   ├── grounding_adapter.py  runs the checks on the right evidence for /rag/ask
 │   │   │   ├── evaluation.py         evaluation dashboard logic
 │   │   │   └── activity_log.py       hash-chained audit log
 │   │   ├── config.py                 settings
@@ -567,6 +597,7 @@ RAGLab/
 │   │   ├── evaluate.py               evaluation CLI
 │   │   ├── questions.json            10-question dashboard set
 │   │   ├── compare_retrieval.py      retrieval comparison across strategies
+│   │   ├── grounding/                grounding evaluation: labelling spec, datasets, contract runner, metrics
 │   │   ├── experiment_lexical_boost.py
 │   │   └── benchmark/                92-question public benchmark: questions, lock file, scripts, stored results
 │   ├── tests/
@@ -577,6 +608,7 @@ RAGLab/
 │   └── src/
 ├── docs/
 ├── .gitignore
+├── CLAUDE.md                         project context for AI coding sessions
 └── README.md
 ```
 
@@ -586,7 +618,7 @@ RAGLab/
 
 **Known limitations**
 
-- **Answer quality is not measured well.** The dashboard checks for expected keywords, not faithfulness. There is no runtime verification that citations in an answer are supported by the sources, and no hallucination metric. The 1B generation model is small; refusal depends on retrieval returning nothing and on the model following instructions (9 of 12 unanswerable benchmark questions still retrieved context).
+- **Answer quality is not measured well.** The dashboard checks for expected keywords, not faithfulness. A term-presence grounding check runs on every answer (see above) but it does not verify truth or entailment, and there is no hallucination metric or evaluation on real model answers. The 1B generation model is small; refusal depends on retrieval returning nothing and on the model following instructions (9 of 12 unanswerable benchmark questions still retrieved context).
 - **Benchmark scope.** One run, two document types, author-written questions (see the caveats above). Retrieval metrics only.
 - **Single process, local use.** Embedded Qdrant allows one process, and the BM25 index lives in memory. There is no authentication or rate limiting; CORS allows only localhost origins. Several error responses include raw exception text. The frontend expects the backend at `http://localhost:8000`.
 - **Ingestion.** Embedding is sequential, about 1-1.5 seconds per chunk on the reference CPU (from the ingestion logs of the benchmark documents), and the interface shows no progress. Chunking is by characters, not by sentences or headings. Scanned PDFs are not OCR'd. Uploading a changed version of a file creates a new document (documents are identified by content hash; there is no update operation). Text files that are not valid UTF-8 are decoded with undecodable bytes dropped.
@@ -594,7 +626,7 @@ RAGLab/
 
 **Possible future work**
 
-- Answer-quality evaluation: groundedness and citation checks, and a larger question set with independent annotation.
+- Answer-quality evaluation on real model answers (the grounding check has so far only been evaluated on hand-written cases), independent annotation, and a decision on whether grounding should ever block an answer (not approved).
 - Ingestion progress reporting and batching.
 - Sentence- or structure-aware chunking, measured against the current chunker.
 - Repeated benchmark runs with confidence intervals, and more document types.
@@ -760,4 +792,4 @@ Changes to retrieval and generation behavior are tested on real document data ra
 
 ## Status
 
-RAGLab supports the complete local RAG workflow (document, parsing, chunking, embeddings, Qdrant and BM25, retrieval, context selection, Gemma 3 1B, answer with sources), three retrieval strategies compared on a reproducible public benchmark, and an optional reranker. See [Limitations and future work](#limitations-and-future-work) for what is not covered.
+RAGLab supports the complete local RAG workflow (document, parsing, chunking, embeddings, Qdrant and BM25, retrieval, context selection, Gemma 3 1B, answer with sources), three retrieval strategies compared on a reproducible public benchmark, an optional reranker, and a report-only grounding check evaluated on a development set. See [Limitations and future work](#limitations-and-future-work) for what is not covered.
