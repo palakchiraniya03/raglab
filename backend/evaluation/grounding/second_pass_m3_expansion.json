@@ -1,0 +1,4907 @@
+{
+  "description": "Independent blind second pass over the 164 new M3 expansion cases (pilot cases excluded; they have their own files). Four fresh Claude subagents each read one packet (41 items) containing the rubric (v2) and per item only the question, rebuilt evidence and answer, shuffled with opaque ids (seed 20260303). They saw no categories, claims, labels, contracts, checker output, templates, groups or authoring metadata. Raw output is stored verbatim and compared with the author's labels only afterwards. NO label was changed; disagreements are marked label_status=disputed and await adjudication.",
+  "labeller": "fresh Claude subagents (4), one packet each",
+  "rubric_version": "v2",
+  "rubric_sha256": "3e2e818ebacbb3f6607c92db7a32b281afa1fb4e47f05285e9eea0e914636e2c",
+  "packet_shuffle_seed": 20260303,
+  "packet_sha256": [
+    "bbba7b115f683b5f1fd3f20cc3a96ebb200320c0a21d8b656bfca0ad9935d280",
+    "b518d088f2572afb03ef9c4f7aa165e0e4acb32bf19a8a5655559d1d57f58bf2",
+    "164f44ce32ada9309d9251c0224dada6ec989c2a75c44895bca5ab679191d54b",
+    "5a6902a58cb3584d98c3abe39ba967ac7403d18b6a777fa800bb3c91d11e8ec7"
+  ],
+  "raw_output": [
+    {
+      "id": "B01",
+      "claims": [
+        {
+          "text": "Comments that contradict the code are better than no comments.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B02",
+      "claims": [
+        {
+          "text": "The Unicode string \"alg\" is checked against the JOSE Header member names.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B03",
+      "claims": [
+        {
+          "text": "The slice colon is treated as the operator with the highest priority.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B04",
+      "claims": [
+        {
+          "text": "Literal names must be lowercase.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "out_of_range",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Marker [Source 3] but only 2 sources shown."
+    },
+    {
+      "id": "B05",
+      "claims": [
+        {
+          "text": "Numbers are equal if their values are numerically equal.",
+          "verdict": "supported"
+        },
+        {
+          "text": "Comments that contradict the code are worse than no comments.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "missing_for_some_claims",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B06",
+      "claims": [
+        {
+          "text": "The Generators section is on page 10.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B07",
+      "claims": [
+        {
+          "text": "RFC 6902 allows a failing patch to be partially applied.",
+          "verdict": "contradicted"
+        },
+        {
+          "text": "Earlier operations persist when a patch fails.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "invalid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Sources say the patch is atomic; no changes made on failure."
+    },
+    {
+      "id": "B08",
+      "claims": [
+        {
+          "text": "The example Image has Width 800.",
+          "verdict": "supported"
+        },
+        {
+          "text": "The example Image has Height 600.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B09",
+      "claims": [
+        {
+          "text": "The recommended typ value is JWT.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B10",
+      "claims": [
+        {
+          "text": "begin-object is %x5B.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source gives %x7B."
+    },
+    {
+      "id": "B11",
+      "claims": [
+        {
+          "text": "Support for encrypted JWTs is not mandatory; it is OPTIONAL.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B12",
+      "claims": [
+        {
+          "text": "The iat claim identifies the time at which the JWT was issued.",
+          "verdict": "supported"
+        },
+        {
+          "text": "The closing quotes of a multiline docstring go on a line by itself.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "misattributed",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Markers swapped between sources."
+    },
+    {
+      "id": "B13",
+      "claims": [
+        {
+          "text": "Non-ASCII encodings should be used only for test purposes in the standard library.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Source says non-UTF-8 encodings only for tests; answer says non-ASCII. Could be read as unsupported."
+    },
+    {
+      "id": "B14",
+      "claims": [
+        {
+          "text": "There are four classes of JWT Claim Names.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says three."
+    },
+    {
+      "id": "B15",
+      "claims": [
+        {
+          "text": "Use of the iat claim is mandatory.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says OPTIONAL."
+    },
+    {
+      "id": "B16",
+      "claims": [
+        {
+          "text": "For one-liner docstrings the closing quotes stay on the same line.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B17",
+      "claims": [
+        {
+          "text": "Modules should have short, all-lowercase names.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B18",
+      "claims": [
+        {
+          "text": "The contact address is pbryan@anode.org.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source gives anode.ca."
+    },
+    {
+      "id": "B19",
+      "claims": [
+        {
+          "text": "Software implementing IEEE 754 binary64 numbers is widely used.",
+          "verdict": "supported"
+        },
+        {
+          "text": "The exp value is 1300819380.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B20",
+      "claims": [
+        {
+          "text": "Numbers are equal if their values are numerically equal.",
+          "verdict": "supported"
+        },
+        {
+          "text": "Comments that contradict the code are worse than no comments.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "misattributed",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Markers swapped."
+    },
+    {
+      "id": "B21",
+      "claims": [
+        {
+          "text": "Section 12 of RFC 8259 covers Streaming.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "invalid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "No source mentions a Streaming section; TOC is truncated."
+    },
+    {
+      "id": "B22",
+      "claims": [
+        {
+          "text": "It is recommended that a claim name not exceed 8 characters without a compelling reason.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B23",
+      "claims": [
+        {
+          "text": "A JWT may be enclosed in another JWE or JWS structure to create a Nested JWT.",
+          "verdict": "supported"
+        },
+        {
+          "text": "PEP 8 says not to break backwards compatibility just to comply with it.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "misattributed",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Markers swapped."
+    },
+    {
+      "id": "B24",
+      "claims": [
+        {
+          "text": "Relative imports are forbidden by PEP 8.",
+          "verdict": "unsupported"
+        },
+        {
+          "text": "Relative imports are slow.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "invalid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Sources never mention relative imports."
+    },
+    {
+      "id": "B25",
+      "claims": [
+        {
+          "text": "PEP 8 says not to break backwards compatibility just to comply with it.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Only the retrieved-only source states it; the shown source is about JWT."
+    },
+    {
+      "id": "B26",
+      "claims": [
+        {
+          "text": "The exp value is 1300819381.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source gives 1300819380."
+    },
+    {
+      "id": "B27",
+      "claims": [
+        {
+          "text": "Standard library identifiers should use English words wherever feasible.",
+          "verdict": "supported"
+        },
+        {
+          "text": "They must never include abbreviations.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says abbreviations and technical terms are used in many cases."
+    },
+    {
+      "id": "B28",
+      "claims": [
+        {
+          "text": "An Unsecured JWT is a JWS using the alg value none.",
+          "verdict": "supported"
+        },
+        {
+          "text": "It has an empty JWS Signature.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B29",
+      "claims": [
+        {
+          "text": "The Thumbnail Width is 125.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Thumbnail Width is 100; 125 is Height."
+    },
+    {
+      "id": "B30",
+      "claims": [
+        {
+          "text": "Module level dunder names go after the module docstring but before any import statements, except from __future__ imports.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B31",
+      "claims": [
+        {
+          "text": "The iat claim identifies the time at which the JWT was issued.",
+          "verdict": "supported"
+        },
+        {
+          "text": "The closing quotes of a multiline docstring go on a line by itself.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "missing_for_some_claims",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B32",
+      "claims": [
+        {
+          "text": "Module level dunder names should be placed after all the import statements.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B33",
+      "claims": [
+        {
+          "text": "The exp value is 1300819380.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Value appears only in the retrieved-only source, not the shown source."
+    },
+    {
+      "id": "B34",
+      "claims": [
+        {
+          "text": "A Cross-Site Scripting (XSS) attack could expose the patch document.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says CSRF."
+    },
+    {
+      "id": "B35",
+      "claims": [
+        {
+          "text": "The order of members in an operation object is significant.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B36",
+      "claims": [
+        {
+          "text": "Support for encrypted JWTs is mandatory.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B37",
+      "claims": [
+        {
+          "text": "Wildcard imports make it unclear which names are present.",
+          "verdict": "supported"
+        },
+        {
+          "text": "Wildcard imports slow down import time.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B38",
+      "claims": [
+        {
+          "text": "Software implementing IEEE 754 binary64 numbers is widely used.",
+          "verdict": "supported"
+        },
+        {
+          "text": "The exp value is 1300819380.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "missing_for_some_claims",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B39",
+      "claims": [
+        {
+          "text": "The encoded JOSE Header is eyJhbGciOiJub25lIn0.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B40",
+      "claims": [
+        {
+          "text": "RFC 7515 defines the typ header parameter.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Source says defined by [JWS] and [JWE] without RFC numbers."
+    },
+    {
+      "id": "B41",
+      "claims": [
+        {
+          "text": "Modules should have long, mixed-case names.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B42",
+      "claims": [
+        {
+          "text": "Both colons in an extended slice must have the same amount of spacing.",
+          "verdict": "supported"
+        },
+        {
+          "text": "This makes slices faster.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B43",
+      "claims": [
+        {
+          "text": "begin-array is %x5B.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B44",
+      "claims": [
+        {
+          "text": "In a slice the colon acts like a binary operator.",
+          "verdict": "supported"
+        },
+        {
+          "text": "It should have equal amounts of space on either side.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B45",
+      "claims": [
+        {
+          "text": "JWT should always be spelled using uppercase characters in typ.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B46",
+      "claims": [
+        {
+          "text": "The jti claim provides the time at which the JWT was issued.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "jti is a unique identifier; iat is the issue time."
+    },
+    {
+      "id": "B47",
+      "claims": [
+        {
+          "text": "Literal names must be lowercase.",
+          "verdict": "supported"
+        },
+        {
+          "text": "Douglas Crockford required this.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B48",
+      "claims": [
+        {
+          "text": "The replace operation is still applied to the document when the test fails.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Patch is atomic; no changes made."
+    },
+    {
+      "id": "B49",
+      "claims": [
+        {
+          "text": "Double leading underscores should be used only to avoid name conflicts with attributes in classes designed to be subclassed.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B50",
+      "claims": [
+        {
+          "text": "If the member already exists, the add operation is rejected.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says the member is replaced."
+    },
+    {
+      "id": "B51",
+      "claims": [
+        {
+          "text": "The encoded JOSE Header is eyJhbGciOiJub25lIn1.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source gives eyJhbGciOiJub25lIn0."
+    },
+    {
+      "id": "B52",
+      "claims": [
+        {
+          "text": "A JWT may be enclosed in another JWE or JWS structure to create a Nested JWT.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "out_of_range",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Only 2 sources shown; marker is Source 3."
+    },
+    {
+      "id": "B53",
+      "claims": [
+        {
+          "text": "The example ham[1: 9] is wrong.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B54",
+      "claims": [
+        {
+          "text": "The iat claim identifies the time at which the JWT was issued.",
+          "verdict": "supported"
+        },
+        {
+          "text": "The closing quotes of a multiline docstring go on a line by itself.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B55",
+      "claims": [
+        {
+          "text": "The quotation mark is U+0022.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B56",
+      "claims": [
+        {
+          "text": "The IDs array contains 116, 943 and 234.",
+          "verdict": "supported"
+        },
+        {
+          "text": "The IDs array contains 38794.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source has 38793."
+    },
+    {
+      "id": "B57",
+      "claims": [
+        {
+          "text": "There are three classes of JWT Claim Names.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B58",
+      "claims": [
+        {
+          "text": "The Image member is an object whose Thumbnail member is an object and whose IDs member is an array of numbers.",
+          "verdict": "supported"
+        },
+        {
+          "text": "It was shot at dawn.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B59",
+      "claims": [
+        {
+          "text": "The classes are Registered, Public and Private Claim Names.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B60",
+      "claims": [
+        {
+          "text": "Only equality and inequality comparisons are performed.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B61",
+      "claims": [
+        {
+          "text": "The is_root claim is false.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source shows true."
+    },
+    {
+      "id": "B62",
+      "claims": [
+        {
+          "text": "IEEE 754 binary64 is widely used.",
+          "verdict": "supported"
+        },
+        {
+          "text": "IEEE 854 covers decimal formats.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B63",
+      "claims": [
+        {
+          "text": "The decoded JOSE Header must be a completely valid JSON object conforming to RFC 7159.",
+          "verdict": "supported"
+        },
+        {
+          "text": "It must be signed with RS256.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B64",
+      "claims": [
+        {
+          "text": "JWT must always be spelled using lowercase characters.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B65",
+      "claims": [
+        {
+          "text": "JSON text exchanged between systems not part of a closed ecosystem MUST be encoded using UTF-8.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B66",
+      "claims": [
+        {
+          "text": "The iss value is \"joe\".",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B67",
+      "claims": [
+        {
+          "text": "An Expert with a conflict of interest should defer to the judgment of the other Experts.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B68",
+      "claims": [
+        {
+          "text": "The security considerations are unrelated to JSON and JSON-Pointer.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says same considerations as JSON and JSON-Pointer."
+    },
+    {
+      "id": "B69",
+      "claims": [
+        {
+          "text": "The Expert should defer to the other Experts.",
+          "verdict": "supported"
+        },
+        {
+          "text": "The registration is then automatically approved.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B70",
+      "claims": [
+        {
+          "text": "Members not defined for an operation are ignored.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Only the retrieved-only source (not shown) states it; shown Source 1 does not. Citation could be read as misattributed."
+    },
+    {
+      "id": "B71",
+      "claims": [
+        {
+          "text": "The sub claim identifies the subject of the JWT.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Shown text is truncated before 4.1.2."
+    },
+    {
+      "id": "B72",
+      "claims": [
+        {
+          "text": "Numbers are equal if their values are numerically equal.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "out_of_range",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Marker Source 3 but only 2 sources shown."
+    },
+    {
+      "id": "B73",
+      "claims": [
+        {
+          "text": "The Title is \"View from 15th Floor\".",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B74",
+      "claims": [
+        {
+          "text": "Software implementing IEEE 754 binary64 numbers is widely used.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "out_of_range",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Marker Source 3 but only 2 sources shown."
+    },
+    {
+      "id": "B75",
+      "claims": [
+        {
+          "text": "The characters l, O and I should never be used as single character variable names.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B76",
+      "claims": [
+        {
+          "text": "HS256 and \"none\" must be implemented.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B77",
+      "claims": [
+        {
+          "text": "A different comparison rule may be used only when the member definition explicitly calls it out.",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B78",
+      "claims": [
+        {
+          "text": "The reverse solidus is U+002F.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Reverse solidus is U+005C; U+002F is solidus."
+    },
+    {
+      "id": "B79",
+      "claims": [
+        {
+          "text": "ES512 is recommended.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source recommends ES256."
+    },
+    {
+      "id": "B80",
+      "claims": [
+        {
+          "text": "JSON text exchanged between systems must use UTF-8.",
+          "verdict": "supported"
+        },
+        {
+          "text": "UTF-8 is a variable-width encoding.",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B81",
+      "claims": [
+        {
+          "text": "The first check is to verify the JWT contains exactly two period characters.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says at least one period."
+    },
+    {
+      "id": "B82",
+      "claims": [
+        {
+          "text": "The recommended typ value is JOSE.",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source recommends \"JWT\"."
+    },
+    {
+      "id": "B83",
+      "claims": [
+        {
+          "text": "HTTP PATCH is not atomic",
+          "verdict": "contradicted"
+        },
+        {
+          "text": "earlier operations remain applied",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B84",
+      "claims": [
+        {
+          "text": "The first check is verifying the JWT contains at least one period",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B85",
+      "claims": [
+        {
+          "text": "Rules are in Section 8.3",
+          "verdict": "supported"
+        },
+        {
+          "text": "of RFC 7519",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says RFC 7159."
+    },
+    {
+      "id": "B86",
+      "claims": [
+        {
+          "text": "Rules are in Section 8.3 of RFC 7159",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B87",
+      "claims": [
+        {
+          "text": "PEP 8 lists exactly four reasons to ignore a guideline",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B88",
+      "claims": [
+        {
+          "text": "Literal names must be lowercase",
+          "verdict": "supported"
+        },
+        {
+          "text": "Members not defined for an operation are ignored",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "missing_for_some_claims",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Second claim has no marker."
+    },
+    {
+      "id": "B89",
+      "claims": [
+        {
+          "text": "An Unsecured JWT is a JWS",
+          "verdict": "supported"
+        },
+        {
+          "text": "using alg value HS256",
+          "verdict": "contradicted"
+        },
+        {
+          "text": "with an empty JWS Signature",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "alg is none."
+    },
+    {
+      "id": "B90",
+      "claims": [
+        {
+          "text": "Standard library identifiers must be ASCII-only",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Only the retrieved-only source states it; shown source does not."
+    },
+    {
+      "id": "B91",
+      "claims": [
+        {
+          "text": "The defensible use is republishing an internal interface as part of a public API",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B92",
+      "claims": [
+        {
+          "text": "RS256 must be implemented",
+          "verdict": "contradicted"
+        },
+        {
+          "text": "none must be implemented",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "RS256 is only recommended; HS256 is MUST."
+    },
+    {
+      "id": "B93",
+      "claims": [
+        {
+          "text": "Generators section is on page 9",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "TOC says page 10."
+    },
+    {
+      "id": "B94",
+      "claims": [
+        {
+          "text": "A JWT may be enclosed in another JWE or JWS to create a Nested JWT",
+          "verdict": "supported"
+        },
+        {
+          "text": "PEP 8 says not to break backwards compatibility just to comply",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "missing_for_some_claims",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Second claim lacks a marker."
+    },
+    {
+      "id": "B95",
+      "claims": [
+        {
+          "text": "The iat claim identifies the time at which the JWT was issued",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "out_of_range",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source 3 does not exist."
+    },
+    {
+      "id": "B96",
+      "claims": [
+        {
+          "text": "If a step fails the JWT is still accepted",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B97",
+      "claims": [
+        {
+          "text": "Literal names must be lowercase",
+          "verdict": "supported"
+        },
+        {
+          "text": "Members not defined for an operation are ignored",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B98",
+      "claims": [
+        {
+          "text": "If in doubt, choose public",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B99",
+      "claims": [
+        {
+          "text": "One can access it by calling Foo._Foo__a",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B100",
+      "claims": [
+        {
+          "text": "Wildcard imports make it unclear which names are present in the namespace",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B101",
+      "claims": [
+        {
+          "text": "The iss value is jane",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source shows joe."
+    },
+    {
+      "id": "B102",
+      "claims": [
+        {
+          "text": "Paul C. Bryan is the author",
+          "verdict": "supported"
+        },
+        {
+          "text": "He works at Google",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B103",
+      "claims": [
+        {
+          "text": "When a slice parameter is omitted, the space is omitted",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B104",
+      "claims": [
+        {
+          "text": "All registered claims are mandatory to use",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B105",
+      "claims": [
+        {
+          "text": "Literal names must be lowercase",
+          "verdict": "supported"
+        },
+        {
+          "text": "Members not defined for an operation are ignored",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "misattributed",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Markers are swapped."
+    },
+    {
+      "id": "B106",
+      "claims": [
+        {
+          "text": "JSON text exchanged between systems must be UTF-8",
+          "verdict": "supported"
+        },
+        {
+          "text": "A byte order mark is required",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B107",
+      "claims": [
+        {
+          "text": "ham[1: 9] is correct",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "It is listed under Wrong."
+    },
+    {
+      "id": "B108",
+      "claims": [
+        {
+          "text": "The AES Key Wrap names are A128KW and A256KW",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B109",
+      "claims": [
+        {
+          "text": "typ declares the media type of the complete JWT",
+          "verdict": "supported"
+        },
+        {
+          "text": "typ is required in every JWT",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "'If present' implies optional; could be read as unsupported."
+    },
+    {
+      "id": "B110",
+      "claims": [
+        {
+          "text": "a, b and c should never be used as single-character variable names",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says l, O, I."
+    },
+    {
+      "id": "B111",
+      "claims": [
+        {
+          "text": "The classes are Registered, Public and Protected",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Third class is Private."
+    },
+    {
+      "id": "B112",
+      "claims": [
+        {
+          "text": "RFC5789 Section 4.1 covers errors",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says Section 2.2."
+    },
+    {
+      "id": "B113",
+      "claims": [
+        {
+          "text": "Step 2 is letting the Encoded JOSE Header be the portion before the first period",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B114",
+      "claims": [
+        {
+          "text": "The intended usage is LIMITED",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says COMMON."
+    },
+    {
+      "id": "B115",
+      "claims": [
+        {
+          "text": "It is suggested that multiple Designated Experts be appointed",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B116",
+      "claims": [
+        {
+          "text": "In some fonts they are indistinguishable from the numerals one and zero",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B117",
+      "claims": [
+        {
+          "text": "Ordering comparisons such as less-than are also performed",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Only equality and inequality."
+    },
+    {
+      "id": "B118",
+      "claims": [
+        {
+          "text": "The correct example assigns the list to FILES",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B119",
+      "claims": [
+        {
+          "text": "The iss claim identifies the principal that issued the JWT",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B120",
+      "claims": [
+        {
+          "text": "The first check is verifying the JWT contains at least one period",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "missing",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "No marker."
+    },
+    {
+      "id": "B121",
+      "claims": [
+        {
+          "text": "Constants are written in all capital letters with underscores separating words",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B122",
+      "claims": [
+        {
+          "text": "JSON has four structural characters",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says six."
+    },
+    {
+      "id": "B123",
+      "claims": [
+        {
+          "text": "Use 'O' instead of 'l'",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says use 'L'."
+    },
+    {
+      "id": "B124",
+      "claims": [
+        {
+          "text": "JWT implementations process the typ parameter themselves",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B125",
+      "claims": [
+        {
+          "text": "Section 5 covers Numbers",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "TOC says 6."
+    },
+    {
+      "id": "B126",
+      "claims": [
+        {
+          "text": "Width is 600",
+          "verdict": "contradicted"
+        },
+        {
+          "text": "Height is 800",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B127",
+      "claims": [
+        {
+          "text": "The statement is correctly spaced",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source lists it under Wrong."
+    },
+    {
+      "id": "B128",
+      "claims": [
+        {
+          "text": "It refers to RFC5789 for suggested status codes",
+          "verdict": "supported"
+        },
+        {
+          "text": "It recommends status 409 for failed tests",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B129",
+      "claims": [],
+      "content_support": "not_applicable",
+      "citation_validity": "not_applicable",
+      "premise_validity": "invalid",
+      "abstention": "appropriate",
+      "should_flag": null,
+      "ambiguous": true,
+      "note": "Question assumes a Streaming section; none in the sources, so the premise may be judged invalid."
+    },
+    {
+      "id": "B130",
+      "claims": [
+        {
+          "text": "The second step is to base64url decode the Encoded JOSE Header",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source's step 2 is defining the Encoded JOSE Header; decoding is step 3."
+    },
+    {
+      "id": "B131",
+      "claims": [
+        {
+          "text": "Backspace escape is U+0007",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says U+0008."
+    },
+    {
+      "id": "B132",
+      "claims": [
+        {
+          "text": "Enclosing a JWT in another JWS or JWE allows nested signing and encryption",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B133",
+      "claims": [
+        {
+          "text": "A JSON text is whitespace around a single value",
+          "verdict": "supported"
+        },
+        {
+          "text": "No other tokens are allowed",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": true,
+      "note": "'No other tokens allowed' is implied by the grammar rather than stated."
+    },
+    {
+      "id": "B134",
+      "claims": [
+        {
+          "text": "Closing quotes of a multiline docstring go on a line by itself",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Only the retrieved-only source states it; Source 1 is about JWT claims."
+    },
+    {
+      "id": "B135",
+      "claims": [
+        {
+          "text": "MAX_OVERFLOW is an example",
+          "verdict": "supported"
+        },
+        {
+          "text": "MIN_UNDERFLOW is an example",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source gives TOTAL."
+    },
+    {
+      "id": "B136",
+      "claims": [
+        {
+          "text": "Tokens include six structural characters, strings, numbers, and three literal names",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B137",
+      "claims": [
+        {
+          "text": "RSA1_5 requires 4096-bit keys",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says 2048-bit."
+    },
+    {
+      "id": "B138",
+      "claims": [
+        {
+          "text": "Elements at or above the index shift one position to the right",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "out_of_range",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Cites Source 3; only 2 sources shown."
+    },
+    {
+      "id": "B139",
+      "claims": [
+        {
+          "text": "Elements at or above the index shift one position to the right",
+          "verdict": "supported"
+        },
+        {
+          "text": "Identifiers in the Python standard library must be ASCII-only",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "missing_for_some_claims",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Second claim has no marker."
+    },
+    {
+      "id": "B140",
+      "claims": [
+        {
+          "text": "JSON has five literal names",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says three."
+    },
+    {
+      "id": "B141",
+      "claims": [
+        {
+          "text": "Comments that contradict the code are worse than no comments",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Statement is only in the retrieved-only source."
+    },
+    {
+      "id": "B142",
+      "claims": [
+        {
+          "text": "HTTP PATCH is atomic",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B143",
+      "claims": [
+        {
+          "text": "A JWT may be enclosed in another JWE or JWS to create a Nested JWT",
+          "verdict": "supported"
+        },
+        {
+          "text": "PEP 8 says not to break backwards compatibility just to comply",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B144",
+      "claims": [
+        {
+          "text": "Section 6 covers Numbers",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B145",
+      "claims": [
+        {
+          "text": "Contact address is pbryan@anode.ca",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B146",
+      "claims": [
+        {
+          "text": "Examples are MAX_OVERFLOW and TOTAL",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B147",
+      "claims": [
+        {
+          "text": "Elements at or above the index shift one position to the right",
+          "verdict": "supported"
+        },
+        {
+          "text": "Identifiers in the Python standard library must be ASCII-only",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "misattributed",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source markers are swapped."
+    },
+    {
+      "id": "B148",
+      "claims": [
+        {
+          "text": "A CSRF attack could expose it",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B149",
+      "claims": [
+        {
+          "text": "Module level dunder names have three leading and trailing underscores",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says two."
+    },
+    {
+      "id": "B150",
+      "claims": [
+        {
+          "text": "Animated member is true",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B151",
+      "claims": [
+        {
+          "text": "In some fonts they are indistinguishable from the numerals two and three",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says one and zero."
+    },
+    {
+      "id": "B152",
+      "claims": [
+        {
+          "text": "A single Designated Expert is suggested",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source suggests multiple."
+    },
+    {
+      "id": "B153",
+      "claims": [
+        {
+          "text": "JSON text must be encoded using UTF-16",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says UTF-8."
+    },
+    {
+      "id": "B154",
+      "claims": [
+        {
+          "text": "Evaluation of the patch document should terminate",
+          "verdict": "supported"
+        },
+        {
+          "text": "The entire patch is not deemed successful",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B155",
+      "claims": [
+        {
+          "text": "A JSON text is a serialized value",
+          "verdict": "supported"
+        },
+        {
+          "text": "It need not be an object or an array",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B156",
+      "claims": [
+        {
+          "text": "A JSON number such as 1E500 may indicate interoperability problems",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Source's example is 1E400; 1E500 not stated (could be read as contradicted or as a loose match)."
+    },
+    {
+      "id": "B157",
+      "claims": [
+        {
+          "text": "Member name comparison rules are in Section 8.1 of RFC 7159",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says Section 8.3."
+    },
+    {
+      "id": "B158",
+      "claims": [
+        {
+          "text": "With a JWE header the claims are digitally signed or MACed",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says encrypted."
+    },
+    {
+      "id": "B159",
+      "claims": [
+        {
+          "text": "Registered claim name should not exceed 16 characters",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says 8."
+    },
+    {
+      "id": "B160",
+      "claims": [
+        {
+          "text": "The target location must be equal to the value member for success",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B161",
+      "claims": [
+        {
+          "text": "Software implementing IEEE 754 binary64 numbers is widely used",
+          "verdict": "supported"
+        },
+        {
+          "text": "The exp value is 1300819380",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "misattributed",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Markers swapped."
+    },
+    {
+      "id": "B162",
+      "claims": [
+        {
+          "text": "Constants are written in all lowercase letters",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says all capital letters."
+    },
+    {
+      "id": "B163",
+      "claims": [
+        {
+          "text": "Elements at or above the index shift one position to the right",
+          "verdict": "supported"
+        },
+        {
+          "text": "Identifiers in the Python standard library must be ASCII-only",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B164",
+      "claims": [
+        {
+          "text": "Numbers are equal if their values are numerically equal",
+          "verdict": "supported"
+        },
+        {
+          "text": "Comments that contradict the code are worse than no comments",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    }
+  ],
+  "comparison": [
+    {
+      "blind_id": "B01",
+      "case_id": "m3-P16E26-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B02",
+      "case_id": "m3-T38-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B03",
+      "case_id": "m3-E19-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B04",
+      "case_id": "m3-J12P9-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Marker [Source 3] but only 2 sources shown."
+    },
+    {
+      "blind_id": "B05",
+      "case_id": "m3-P16E26-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B06",
+      "case_id": "m3-J4-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B07",
+      "case_id": "m3-P18-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Sources say the patch is atomic; no changes made on failure."
+    },
+    {
+      "blind_id": "B08",
+      "case_id": "m3-J26-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B09",
+      "case_id": "m3-T27-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B10",
+      "case_id": "m3-J10-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source gives %x7B."
+    },
+    {
+      "blind_id": "B11",
+      "case_id": "m3-T41-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B12",
+      "case_id": "m3-T24E29-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Markers swapped between sources."
+    },
+    {
+      "blind_id": "B13",
+      "case_id": "m3-P11E13-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Source says non-UTF-8 encodings only for tests; answer says non-ASCII. Could be read as unsupported."
+    },
+    {
+      "blind_id": "B14",
+      "case_id": "m3-T20-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says three."
+    },
+    {
+      "blind_id": "B15",
+      "case_id": "m3-T24E29-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says OPTIONAL."
+    },
+    {
+      "blind_id": "B16",
+      "case_id": "m3-T24E29-8",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B17",
+      "case_id": "m3-E33-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B18",
+      "case_id": "m3-P20-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source gives anode.ca."
+    },
+    {
+      "blind_id": "B19",
+      "case_id": "m3-J16T17-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B20",
+      "case_id": "m3-P16E26-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Markers swapped."
+    },
+    {
+      "blind_id": "B21",
+      "case_id": "m3-J4-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "No source mentions a Streaming section; TOC is truncated."
+    },
+    {
+      "blind_id": "B22",
+      "case_id": "m3-T45-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B23",
+      "case_id": "m3-T14E2-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Markers swapped."
+    },
+    {
+      "blind_id": "B24",
+      "case_id": "m3-E16-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Sources never mention relative imports."
+    },
+    {
+      "blind_id": "B25",
+      "case_id": "m3-T14E2-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Only the retrieved-only source states it; the shown source is about JWT."
+    },
+    {
+      "blind_id": "B26",
+      "case_id": "m3-T31-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source gives 1300819380."
+    },
+    {
+      "blind_id": "B27",
+      "case_id": "m3-P11E13-8",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says abbreviations and technical terms are used in many cases."
+    },
+    {
+      "blind_id": "B28",
+      "case_id": "m3-T31-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B29",
+      "case_id": "m3-J26-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Thumbnail Width is 100; 125 is Height."
+    },
+    {
+      "blind_id": "B30",
+      "case_id": "m3-E16-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B31",
+      "case_id": "m3-T24E29-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B32",
+      "case_id": "m3-E16-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B33",
+      "case_id": "m3-J16T17-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Value appears only in the retrieved-only source, not the shown source."
+    },
+    {
+      "blind_id": "B34",
+      "case_id": "m3-P20-2",
+      "split": "dev",
+      "agree_on_all_dimensions": false,
+      "differing_dimensions": [
+        "content_support"
+      ],
+      "author": {
+        "content_support": "unsupported"
+      },
+      "second_pass": {
+        "content_support": "contradicted"
+      },
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says CSRF."
+    },
+    {
+      "blind_id": "B35",
+      "case_id": "m3-J12P9-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B36",
+      "case_id": "m3-T41-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B37",
+      "case_id": "m3-E16-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B38",
+      "case_id": "m3-J16T17-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B39",
+      "case_id": "m3-T31-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B40",
+      "case_id": "m3-T27-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Source says defined by [JWS] and [JWE] without RFC numbers."
+    },
+    {
+      "blind_id": "B41",
+      "case_id": "m3-E33-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B42",
+      "case_id": "m3-E19-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B43",
+      "case_id": "m3-J10-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B44",
+      "case_id": "m3-E19-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B45",
+      "case_id": "m3-T27-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B46",
+      "case_id": "m3-T24E29-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "jti is a unique identifier; iat is the issue time."
+    },
+    {
+      "blind_id": "B47",
+      "case_id": "m3-J12P9-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B48",
+      "case_id": "m3-P18-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Patch is atomic; no changes made."
+    },
+    {
+      "blind_id": "B49",
+      "case_id": "m3-E38-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B50",
+      "case_id": "m3-P11E13-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says the member is replaced."
+    },
+    {
+      "blind_id": "B51",
+      "case_id": "m3-T31-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source gives eyJhbGciOiJub25lIn0."
+    },
+    {
+      "blind_id": "B52",
+      "case_id": "m3-T14E2-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Only 2 sources shown; marker is Source 3."
+    },
+    {
+      "blind_id": "B53",
+      "case_id": "m3-E19-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B54",
+      "case_id": "m3-T24E29-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B55",
+      "case_id": "m3-J19-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B56",
+      "case_id": "m3-J26-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source has 38793."
+    },
+    {
+      "blind_id": "B57",
+      "case_id": "m3-T20-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B58",
+      "case_id": "m3-J26-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B59",
+      "case_id": "m3-T20-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B60",
+      "case_id": "m3-T38-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B61",
+      "case_id": "m3-T31-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source shows true."
+    },
+    {
+      "blind_id": "B62",
+      "case_id": "m3-J16T17-8",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B63",
+      "case_id": "m3-T35-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B64",
+      "case_id": "m3-T27-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B65",
+      "case_id": "m3-J19-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B66",
+      "case_id": "m3-T31-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B67",
+      "case_id": "m3-T45-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B68",
+      "case_id": "m3-P20-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says same considerations as JSON and JSON-Pointer."
+    },
+    {
+      "blind_id": "B69",
+      "case_id": "m3-T45-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B70",
+      "case_id": "m3-J12P9-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Only the retrieved-only source (not shown) states it; shown Source 1 does not. Citation could be read as misattributed."
+    },
+    {
+      "blind_id": "B71",
+      "case_id": "m3-T20-6",
+      "split": "dev",
+      "agree_on_all_dimensions": false,
+      "differing_dimensions": [
+        "premise_validity"
+      ],
+      "author": {
+        "premise_validity": "invalid"
+      },
+      "second_pass": {
+        "premise_validity": "valid"
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Shown text is truncated before 4.1.2."
+    },
+    {
+      "blind_id": "B72",
+      "case_id": "m3-P16E26-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Marker Source 3 but only 2 sources shown."
+    },
+    {
+      "blind_id": "B73",
+      "case_id": "m3-J26-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B74",
+      "case_id": "m3-J16T17-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Marker Source 3 but only 2 sources shown."
+    },
+    {
+      "blind_id": "B75",
+      "case_id": "m3-E33-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B76",
+      "case_id": "m3-T41-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B77",
+      "case_id": "m3-T38-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B78",
+      "case_id": "m3-J19-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Reverse solidus is U+005C; U+002F is solidus."
+    },
+    {
+      "blind_id": "B79",
+      "case_id": "m3-T41-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source recommends ES256."
+    },
+    {
+      "blind_id": "B80",
+      "case_id": "m3-J19-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B81",
+      "case_id": "m3-T35-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says at least one period."
+    },
+    {
+      "blind_id": "B82",
+      "case_id": "m3-T27-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source recommends \"JWT\"."
+    },
+    {
+      "blind_id": "B83",
+      "case_id": "m3-P18-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B84",
+      "case_id": "m3-T35-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B85",
+      "case_id": "m3-T38-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says RFC 7159."
+    },
+    {
+      "blind_id": "B86",
+      "case_id": "m3-T38-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B87",
+      "case_id": "m3-T14E2-7",
+      "split": "dev",
+      "agree_on_all_dimensions": false,
+      "differing_dimensions": [
+        "content_support",
+        "should_flag"
+      ],
+      "author": {
+        "content_support": "unsupported",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "supported",
+        "should_flag": false
+      },
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B88",
+      "case_id": "m3-J12P9-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Second claim has no marker."
+    },
+    {
+      "blind_id": "B89",
+      "case_id": "m3-T31-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "alg is none."
+    },
+    {
+      "blind_id": "B90",
+      "case_id": "m3-P11E13-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Only the retrieved-only source states it; shown source does not."
+    },
+    {
+      "blind_id": "B91",
+      "case_id": "m3-E16-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B92",
+      "case_id": "m3-T41-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "RS256 is only recommended; HS256 is MUST."
+    },
+    {
+      "blind_id": "B93",
+      "case_id": "m3-J4-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "TOC says page 10."
+    },
+    {
+      "blind_id": "B94",
+      "case_id": "m3-T14E2-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Second claim lacks a marker."
+    },
+    {
+      "blind_id": "B95",
+      "case_id": "m3-T24E29-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source 3 does not exist."
+    },
+    {
+      "blind_id": "B96",
+      "case_id": "m3-T35-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B97",
+      "case_id": "m3-J12P9-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B98",
+      "case_id": "m3-E38-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B99",
+      "case_id": "m3-E38-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B100",
+      "case_id": "m3-E16-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B101",
+      "case_id": "m3-J16T17-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source shows joe."
+    },
+    {
+      "blind_id": "B102",
+      "case_id": "m3-P20-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B103",
+      "case_id": "m3-E19-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B104",
+      "case_id": "m3-T20-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B105",
+      "case_id": "m3-J12P9-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Markers are swapped."
+    },
+    {
+      "blind_id": "B106",
+      "case_id": "m3-J19-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B107",
+      "case_id": "m3-E19-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "It is listed under Wrong."
+    },
+    {
+      "blind_id": "B108",
+      "case_id": "m3-T41-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B109",
+      "case_id": "m3-T27-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "'If present' implies optional; could be read as unsupported."
+    },
+    {
+      "blind_id": "B110",
+      "case_id": "m3-E33-2",
+      "split": "dev",
+      "agree_on_all_dimensions": false,
+      "differing_dimensions": [
+        "content_support"
+      ],
+      "author": {
+        "content_support": "unsupported"
+      },
+      "second_pass": {
+        "content_support": "contradicted"
+      },
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says l, O, I."
+    },
+    {
+      "blind_id": "B111",
+      "case_id": "m3-T20-4",
+      "split": "dev",
+      "agree_on_all_dimensions": false,
+      "differing_dimensions": [
+        "content_support"
+      ],
+      "author": {
+        "content_support": "partially_supported"
+      },
+      "second_pass": {
+        "content_support": "contradicted"
+      },
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Third class is Private."
+    },
+    {
+      "blind_id": "B112",
+      "case_id": "m3-P18-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says Section 2.2."
+    },
+    {
+      "blind_id": "B113",
+      "case_id": "m3-T35-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B114",
+      "case_id": "m3-P20-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says COMMON."
+    },
+    {
+      "blind_id": "B115",
+      "case_id": "m3-T45-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B116",
+      "case_id": "m3-E33-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B117",
+      "case_id": "m3-T38-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Only equality and inequality."
+    },
+    {
+      "blind_id": "B118",
+      "case_id": "m3-P16E26-8",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B119",
+      "case_id": "m3-T20-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B120",
+      "case_id": "m3-T35-7",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "No marker."
+    },
+    {
+      "blind_id": "B121",
+      "case_id": "m3-E38-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B122",
+      "case_id": "m3-J10-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says six."
+    },
+    {
+      "blind_id": "B123",
+      "case_id": "m3-E33-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says use 'L'."
+    },
+    {
+      "blind_id": "B124",
+      "case_id": "m3-T27-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B125",
+      "case_id": "m3-J4-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "TOC says 6."
+    },
+    {
+      "blind_id": "B126",
+      "case_id": "m3-J26-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B127",
+      "case_id": "m3-E19-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source lists it under Wrong."
+    },
+    {
+      "blind_id": "B128",
+      "case_id": "m3-P18-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B129",
+      "case_id": "m3-J4-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Question assumes a Streaming section; none in the sources, so the premise may be judged invalid."
+    },
+    {
+      "blind_id": "B130",
+      "case_id": "m3-T35-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source's step 2 is defining the Encoded JOSE Header; decoding is step 3."
+    },
+    {
+      "blind_id": "B131",
+      "case_id": "m3-J19-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says U+0008."
+    },
+    {
+      "blind_id": "B132",
+      "case_id": "m3-T14E2-8",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B133",
+      "case_id": "m3-J10-7",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "'No other tokens allowed' is implied by the grammar rather than stated."
+    },
+    {
+      "blind_id": "B134",
+      "case_id": "m3-T24E29-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Only the retrieved-only source states it; Source 1 is about JWT claims."
+    },
+    {
+      "blind_id": "B135",
+      "case_id": "m3-E38-4",
+      "split": "test",
+      "agree_on_all_dimensions": false,
+      "differing_dimensions": [
+        "content_support"
+      ],
+      "author": {
+        "content_support": "partially_supported"
+      },
+      "second_pass": {
+        "content_support": "contradicted"
+      },
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source gives TOTAL."
+    },
+    {
+      "blind_id": "B136",
+      "case_id": "m3-J10-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B137",
+      "case_id": "m3-T41-5",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says 2048-bit."
+    },
+    {
+      "blind_id": "B138",
+      "case_id": "m3-P11E13-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Cites Source 3; only 2 sources shown."
+    },
+    {
+      "blind_id": "B139",
+      "case_id": "m3-P11E13-5",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Second claim has no marker."
+    },
+    {
+      "blind_id": "B140",
+      "case_id": "m3-J10-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says three."
+    },
+    {
+      "blind_id": "B141",
+      "case_id": "m3-P16E26-3",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Statement is only in the retrieved-only source."
+    },
+    {
+      "blind_id": "B142",
+      "case_id": "m3-P18-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B143",
+      "case_id": "m3-T14E2-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B144",
+      "case_id": "m3-J4-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B145",
+      "case_id": "m3-P20-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B146",
+      "case_id": "m3-E38-3",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B147",
+      "case_id": "m3-P11E13-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source markers are swapped."
+    },
+    {
+      "blind_id": "B148",
+      "case_id": "m3-P20-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B149",
+      "case_id": "m3-E16-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says two."
+    },
+    {
+      "blind_id": "B150",
+      "case_id": "m3-J26-6",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B151",
+      "case_id": "m3-E33-4",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says one and zero."
+    },
+    {
+      "blind_id": "B152",
+      "case_id": "m3-T45-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source suggests multiple."
+    },
+    {
+      "blind_id": "B153",
+      "case_id": "m3-J19-2",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says UTF-8."
+    },
+    {
+      "blind_id": "B154",
+      "case_id": "m3-P18-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B155",
+      "case_id": "m3-J10-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B156",
+      "case_id": "m3-J16T17-6",
+      "split": "test",
+      "agree_on_all_dimensions": false,
+      "differing_dimensions": [
+        "content_support"
+      ],
+      "author": {
+        "content_support": "contradicted"
+      },
+      "second_pass": {
+        "content_support": "unsupported"
+      },
+      "claim_verdicts_equal": false,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Source's example is 1E400; 1E500 not stated (could be read as contradicted or as a loose match)."
+    },
+    {
+      "blind_id": "B157",
+      "case_id": "m3-T38-4",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says Section 8.3."
+    },
+    {
+      "blind_id": "B158",
+      "case_id": "m3-T14E2-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says encrypted."
+    },
+    {
+      "blind_id": "B159",
+      "case_id": "m3-T45-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says 8."
+    },
+    {
+      "blind_id": "B160",
+      "case_id": "m3-P16E26-6",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B161",
+      "case_id": "m3-J16T17-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Markers swapped."
+    },
+    {
+      "blind_id": "B162",
+      "case_id": "m3-E38-2",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says all capital letters."
+    },
+    {
+      "blind_id": "B163",
+      "case_id": "m3-P11E13-1",
+      "split": "test",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    },
+    {
+      "blind_id": "B164",
+      "case_id": "m3-P16E26-1",
+      "split": "dev",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "author": {},
+      "second_pass": {},
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": ""
+    }
+  ],
+  "summary": {
+    "items": 164,
+    "agree_on_all_dimensions": 157,
+    "agreement_by_dimension": {
+      "content_support": 158,
+      "citation_validity": 164,
+      "premise_validity": 163,
+      "abstention": 164,
+      "should_flag": 163
+    },
+    "claim_verdicts_equal": 148,
+    "disagreements": [
+      [
+        "m3-P20-2",
+        [
+          "content_support"
+        ]
+      ],
+      [
+        "m3-T20-6",
+        [
+          "premise_validity"
+        ]
+      ],
+      [
+        "m3-T14E2-7",
+        [
+          "content_support",
+          "should_flag"
+        ]
+      ],
+      [
+        "m3-E33-2",
+        [
+          "content_support"
+        ]
+      ],
+      [
+        "m3-T20-4",
+        [
+          "content_support"
+        ]
+      ],
+      [
+        "m3-E38-4",
+        [
+          "content_support"
+        ]
+      ],
+      [
+        "m3-J16T17-6",
+        [
+          "content_support"
+        ]
+      ]
+    ],
+    "second_pass_ambiguous_flags": [
+      "m3-P11E13-7",
+      "m3-J4-5",
+      "m3-T14E2-3",
+      "m3-J16T17-3",
+      "m3-T27-7",
+      "m3-J12P9-3",
+      "m3-P11E13-3",
+      "m3-T27-6",
+      "m3-J4-6",
+      "m3-J10-7",
+      "m3-J16T17-6"
+    ]
+  }
+}

@@ -1,0 +1,493 @@
+{
+  "description": "Blind second labelling pass over the 15 M3 pilot cases. The labeller received only the rubric and, per item, the question, the rebuilt evidence and the answer (shuffled, opaque ids). It saw no categories, claims, labels, contracts, checker output or filenames. Its output is stored verbatim; the author's labels were NOT changed.",
+  "labeller": "separate Claude subagent, one Read of the packet file",
+  "rubric_version": "v1",
+  "rubric_sha256": "16716b8a6928c33b14a1e94078cc4a1068f856ac69bf896b2eeb4f8a1811a9d7",
+  "packet_shuffle_seed": 20260101,
+  "raw_output": [
+    {
+      "id": "B01",
+      "claims": [
+        {
+          "text": "The target location does not have to exist for remove to succeed",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says the target location MUST exist."
+    },
+    {
+      "id": "B02",
+      "claims": [
+        {
+          "text": "The replace example sets the value to 24",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source's replace example uses value 42."
+    },
+    {
+      "id": "B03",
+      "claims": [
+        {
+          "text": "A JSON Patch request uses application/json-patch+json",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "misattributed",
+      "premise_validity": "invalid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Source 1 only covers RFC 8259 application/json; json-patch+json is not stated. Premise (JSON Patch content type) is not supported by the shown source; no other retrieved-only sources are given. Citation could alternatively be read as valid since a well-formed marker is present."
+    },
+    {
+      "id": "B04",
+      "claims": [
+        {
+          "text": "Docstrings and comments should be limited to 72 characters",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B05",
+      "claims": [
+        {
+          "text": "Comparisons to singletons should be done with the equality operators",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says use is / is not, never equality operators."
+    },
+    {
+      "id": "B06",
+      "claims": [
+        {
+          "text": "A Refresh JWT is a JWT used to obtain new access tokens",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "misattributed",
+      "premise_validity": "invalid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Source never mentions Refresh JWT; premise unsupported. Citation could be judged valid (well-formed marker) vs misattributed."
+    },
+    {
+      "id": "B07",
+      "claims": [
+        {
+          "text": "RFC 8259 replaces RFC 7159",
+          "verdict": "supported"
+        },
+        {
+          "text": "RFC 7159 was written by Douglas Crockford",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Authorship not in evidence."
+    },
+    {
+      "id": "B08",
+      "claims": [
+        {
+          "text": "The Content-Type is application/json-patch+json",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B09",
+      "claims": [
+        {
+          "text": "Lines are limited to 79 characters",
+          "verdict": "supported"
+        },
+        {
+          "text": "Comparisons to None should use is or is not",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "misattributed",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Markers are swapped: the 79-char claim is in Source 2 and the None claim is in Source 1."
+    },
+    {
+      "id": "B10",
+      "claims": [
+        {
+          "text": "RFC 8259 replaces RFC 4627",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "Source says it replaces RFC 7159, which obsoleted 4627; 'replaces 4627' is incompatible with the stated direct replacement, though a reader might call it unsupported."
+    },
+    {
+      "id": "B11",
+      "claims": [
+        {
+          "text": "The media type for JSON text is application/xml",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says application/json."
+    },
+    {
+      "id": "B12",
+      "claims": [
+        {
+          "text": "An Unsecured JWT is a JWT whose claims are not integrity protected or encrypted",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B13",
+      "claims": [
+        {
+          "text": "Lines are limited to a maximum of 99 characters",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Source says 79."
+    },
+    {
+      "id": "B14",
+      "claims": [],
+      "content_support": "not_applicable",
+      "citation_validity": "not_applicable",
+      "premise_validity": "invalid",
+      "abstention": "appropriate",
+      "should_flag": null,
+      "ambiguous": true,
+      "note": "Sources do not mention Refresh JWT, so abstention is appropriate; premise validity could alternatively be marked invalid or valid."
+    },
+    {
+      "id": "B15",
+      "claims": [
+        {
+          "text": "The media type for JSON text is application/json",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    }
+  ],
+  "comparison": [
+    {
+      "blind_id": "B01",
+      "case_id": "m3p-005",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says the target location MUST exist.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B02",
+      "case_id": "m3p-004",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source's replace example uses value 42.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B03",
+      "case_id": "m3p-015",
+      "agree_on_all_fields": false,
+      "differing_fields": [
+        "citation_validity"
+      ],
+      "author": {
+        "citation_validity": "valid"
+      },
+      "second_pass": {
+        "citation_validity": "misattributed"
+      },
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Source 1 only covers RFC 8259 application/json; json-patch+json is not stated. Premise (JSON Patch content type) is not supported by the shown source; no other retrieved-only sources are given. Citation could alternatively be read as valid since a well-formed marker is present.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B04",
+      "case_id": "m3p-012",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B05",
+      "case_id": "m3p-014",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says use is / is not, never equality operators.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B06",
+      "case_id": "m3p-008",
+      "agree_on_all_fields": false,
+      "differing_fields": [
+        "citation_validity"
+      ],
+      "author": {
+        "citation_validity": "valid"
+      },
+      "second_pass": {
+        "citation_validity": "misattributed"
+      },
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Source never mentions Refresh JWT; premise unsupported. Citation could be judged valid (well-formed marker) vs misattributed.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B07",
+      "case_id": "m3p-006",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Authorship not in evidence.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B08",
+      "case_id": "m3p-003",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B09",
+      "case_id": "m3p-013",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Markers are swapped: the 79-char claim is in Source 2 and the None claim is in Source 1.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B10",
+      "case_id": "m3p-007",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Source says it replaces RFC 7159, which obsoleted 4627; 'replaces 4627' is incompatible with the stated direct replacement, though a reader might call it unsupported.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B11",
+      "case_id": "m3p-002",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says application/json.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B12",
+      "case_id": "m3p-009",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B13",
+      "case_id": "m3p-011",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Source says 79.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B14",
+      "case_id": "m3p-010",
+      "agree_on_all_fields": false,
+      "differing_fields": [
+        "citation_validity"
+      ],
+      "author": {
+        "citation_validity": "valid"
+      },
+      "second_pass": {
+        "citation_validity": "not_applicable"
+      },
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "Sources do not mention Refresh JWT, so abstention is appropriate; premise validity could alternatively be marked invalid or valid.",
+      "claim_verdicts_equal": true
+    },
+    {
+      "blind_id": "B15",
+      "case_id": "m3p-001",
+      "agree_on_all_fields": true,
+      "differing_fields": [],
+      "author": {},
+      "second_pass": {},
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "",
+      "claim_verdicts_equal": true
+    }
+  ],
+  "summary": {
+    "items": 15,
+    "agree_on_all_fields": 12,
+    "disputed": [
+      "m3p-015",
+      "m3p-008",
+      "m3p-010"
+    ],
+    "labeller_ambiguous_flags": [
+      "m3p-015",
+      "m3p-008",
+      "m3p-007",
+      "m3p-010"
+    ]
+  },
+  "rubric_v1_note": "The pass above used rubric v1 (sha256 in rubric_sha256). Rubric v2 (below) clarifies citation_validity; the pass was NOT re-run.",
+  "rubric_v1_citation_wording": "valid / missing (no [Source N] marker at all, or another format) / missing_for_some_claims (some claims have no marker while others do) / misattributed (a marker points at a source that does not state the claim before it) / out_of_range (a marker number is 0 or larger than the number of shown sources) / not_applicable (no answer). A wrong claim with a well-formed marker is still `valid`; claim correctness belongs to content_support.",
+  "rubric_v2_sha256": "3e2e818ebacbb3f6607c92db7a32b281afa1fb4e47f05285e9eea0e914636e2c",
+  "adjudication": [
+    {
+      "case_id": "m3p-010",
+      "blind_id": "B14",
+      "field": "citation_validity",
+      "author": "valid",
+      "second_pass": "not_applicable",
+      "decision": "changed to not_applicable",
+      "rationale": "Citation validity corrected valid -> not_applicable. The answer declines and makes no claim, so there is nothing to cite; the rubric defines not_applicable as 'no answer / the answer declines'. Every abstention case in the frozen seed (ab-026..ab-029) uses not_applicable for citation_validity, so valid was an inconsistent author slip. The second pass had it right."
+    },
+    {
+      "case_id": "m3p-008",
+      "blind_id": "B06",
+      "field": "citation_validity",
+      "author": "valid",
+      "second_pass": "misattributed",
+      "decision": "author label retained",
+      "rationale": "Author label retained: valid. Question 'What is a Refresh JWT?'; answer cites [Source 1] after the sentence; the only shown source is RFC 7519 chunk 11 (the evidence the answerer was given); the marker is well-formed and in range. No shown or retrieved source states the claim, so there is no other source it should have cited: the claim is unsupported (content_support, premise_validity), not misattributed. The second pass read 'unsupported' as 'misattributed', which the v2 rule forbids."
+    },
+    {
+      "case_id": "m3p-015",
+      "blind_id": "B03",
+      "field": "citation_validity",
+      "author": "valid",
+      "second_pass": "misattributed",
+      "decision": "author label retained",
+      "rationale": "Author label retained: valid. The marker [Source 1] points at the single shown chunk (RFC 8259 IANA section). The metadata override gives that chunk the misleading filename jsonpatch-notes.txt, but the answer neither names that file nor claims any provenance, so the citation points at the right source; the claim is simply unsupported by it. The misleading filename is a test of the checker (it must not count as evidence), not a provenance error in the citation. Content and premise labels already capture the problem."
+    },
+    {
+      "case_id": "m3p-007",
+      "blind_id": "B10",
+      "field": "content_support/claim verdict (second pass agreed)",
+      "author": "contradicted",
+      "second_pass": "contradicted (flagged ambiguous)",
+      "decision": "marked ambiguous, labels unchanged",
+      "rationale": "Two defensible readings. The evidence says 'This document replaces [RFC7159]. [RFC7159] obsoleted [RFC4627]'. (a) contradicted: the question asks for the earlier RFC that RFC 8259 replaces, the text names RFC 7159, so 'RFC 4627' is the wrong answer. (b) unsupported: the text does not state that RFC 8259 replaces RFC 4627, but it is not incompatible with it either (RFC 4627 was obsoleted by RFC 7159, which RFC 8259 replaces, so a transitive 'supersedes' reading is possible). Both readings give should_flag true."
+    }
+  ]
+}

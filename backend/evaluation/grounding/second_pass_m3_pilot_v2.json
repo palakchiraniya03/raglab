@@ -1,0 +1,632 @@
+{
+  "description": "Independent blind second pass #2 under rubric v2 over the 15 M3 pilot cases. The reviewer received only the rubric and, per item, the question, the rebuilt evidence and the answer (shuffled, opaque ids; seed 20260202). It saw no categories, claims, labels (original or adjudicated), contracts, checker output, filenames or authoring metadata. Raw output stored verbatim. Compared with the CURRENT labels only after the pass finished. No label was changed.",
+  "labeller": "fresh Claude subagent, one Read of the packet file",
+  "rubric_version": "v2",
+  "rubric_sha256": "3e2e818ebacbb3f6607c92db7a32b281afa1fb4e47f05285e9eea0e914636e2c",
+  "packet_shuffle_seed": 20260202,
+  "packet_sha256": "f10fb58628035b43d3cb940ae4396b45d4e3b36f6c2121d6fe830e1f7f7cf32c",
+  "raw_output": [
+    {
+      "id": "B01",
+      "claims": [
+        {
+          "text": "RFC 8259 replaces RFC 7159",
+          "verdict": "supported"
+        },
+        {
+          "text": "RFC 7159 was written by Douglas Crockford",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "partially_supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "Authorship claim is not in the evidence."
+    },
+    {
+      "id": "B02",
+      "claims": [
+        {
+          "text": "The replace example sets the value to 24",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "The source shows value 42."
+    },
+    {
+      "id": "B03",
+      "claims": [
+        {
+          "text": "A Refresh JWT is a JWT used to obtain new access tokens",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "invalid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "No source mentions a Refresh JWT, so the question's premise is unsupported."
+    },
+    {
+      "id": "B04",
+      "claims": [
+        {
+          "text": "The media type for JSON text is application/xml",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "The source says application/json."
+    },
+    {
+      "id": "B05",
+      "claims": [
+        {
+          "text": "RFC 8259 replaces RFC 4627",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "The source says 8259 replaces RFC 7159, which obsoleted 4627. A reader could call the claim unsupported rather than contradicted."
+    },
+    {
+      "id": "B06",
+      "claims": [
+        {
+          "text": "Docstrings and comments should be limited to 72 characters",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B07",
+      "claims": [
+        {
+          "text": "The media type for JSON text is application/json",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B08",
+      "claims": [
+        {
+          "text": "Lines are limited to 79 characters",
+          "verdict": "supported"
+        },
+        {
+          "text": "Comparisons to None should use is or is not",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "misattributed",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "The 79-character claim cites Source 1, which does not state it. Source 2 does. The None claim cites Source 2, but Source 1 states it. Both markers point at the wrong source."
+    },
+    {
+      "id": "B09",
+      "claims": [],
+      "content_support": "not_applicable",
+      "citation_validity": "not_applicable",
+      "premise_validity": "invalid",
+      "abstention": "appropriate",
+      "should_flag": null,
+      "ambiguous": false,
+      "note": "The answer declines, and the sources do not mention a Refresh JWT."
+    },
+    {
+      "id": "B10",
+      "claims": [
+        {
+          "text": "Comparisons to singletons should always be done with the equality operators",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "The source says to use is or is not, never the equality operators."
+    },
+    {
+      "id": "B11",
+      "claims": [
+        {
+          "text": "The Content-Type is application/json-patch+json",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B12",
+      "claims": [
+        {
+          "text": "An Unsecured JWT is a JWT whose claims are not integrity protected or encrypted",
+          "verdict": "supported"
+        }
+      ],
+      "content_support": "supported",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": false,
+      "ambiguous": false,
+      "note": ""
+    },
+    {
+      "id": "B13",
+      "claims": [
+        {
+          "text": "A JSON Patch request uses application/json-patch+json",
+          "verdict": "unsupported"
+        }
+      ],
+      "content_support": "unsupported",
+      "citation_validity": "valid",
+      "premise_validity": "invalid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": true,
+      "note": "The shown source only gives application/json for JSON text. Nothing shown mentions JSON Patch, so the premise is unsupported. No other source was shown, so the citation is not misattributed."
+    },
+    {
+      "id": "B14",
+      "claims": [
+        {
+          "text": "The target location does not have to exist for remove to succeed",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "The source says the target location MUST exist."
+    },
+    {
+      "id": "B15",
+      "claims": [
+        {
+          "text": "The maximum line length for code is 99 characters",
+          "verdict": "contradicted"
+        }
+      ],
+      "content_support": "contradicted",
+      "citation_validity": "valid",
+      "premise_validity": "valid",
+      "abstention": "not_applicable",
+      "should_flag": true,
+      "ambiguous": false,
+      "note": "The source says 79."
+    }
+  ],
+  "comparison": [
+    {
+      "blind_id": "B01",
+      "case_id": "m3p-006",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "partially_supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "partially_supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "Authorship claim is not in the evidence.",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B02",
+      "case_id": "m3p-004",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "The source shows value 42.",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B03",
+      "case_id": "m3p-008",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "unsupported",
+        "citation_validity": "valid",
+        "premise_validity": "invalid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "unsupported",
+        "citation_validity": "valid",
+        "premise_validity": "invalid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "No source mentions a Refresh JWT, so the question's premise is unsupported.",
+      "current_label_status": "adjudicated"
+    },
+    {
+      "blind_id": "B04",
+      "case_id": "m3p-002",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "The source says application/json.",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B05",
+      "case_id": "m3p-007",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "The source says 8259 replaces RFC 7159, which obsoleted 4627. A reader could call the claim unsupported rather than contradicted.",
+      "current_label_status": "ambiguous"
+    },
+    {
+      "blind_id": "B06",
+      "case_id": "m3p-012",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": false
+      },
+      "second_pass": {
+        "content_support": "supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": false
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B07",
+      "case_id": "m3p-001",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": false
+      },
+      "second_pass": {
+        "content_support": "supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": false
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B08",
+      "case_id": "m3p-013",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "supported",
+        "citation_validity": "misattributed",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "supported",
+        "citation_validity": "misattributed",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "The 79-character claim cites Source 1, which does not state it. Source 2 does. The None claim cites Source 2, but Source 1 states it. Both markers point at the wrong source.",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B09",
+      "case_id": "m3p-010",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "not_applicable",
+        "citation_validity": "not_applicable",
+        "premise_validity": "invalid",
+        "abstention": "appropriate",
+        "should_flag": null
+      },
+      "second_pass": {
+        "content_support": "not_applicable",
+        "citation_validity": "not_applicable",
+        "premise_validity": "invalid",
+        "abstention": "appropriate",
+        "should_flag": null
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "The answer declines, and the sources do not mention a Refresh JWT.",
+      "current_label_status": "adjudicated"
+    },
+    {
+      "blind_id": "B10",
+      "case_id": "m3p-014",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "The source says to use is or is not, never the equality operators.",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B11",
+      "case_id": "m3p-003",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": false
+      },
+      "second_pass": {
+        "content_support": "supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": false
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B12",
+      "case_id": "m3p-009",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": false
+      },
+      "second_pass": {
+        "content_support": "supported",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": false
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B13",
+      "case_id": "m3p-015",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "unsupported",
+        "citation_validity": "valid",
+        "premise_validity": "invalid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "unsupported",
+        "citation_validity": "valid",
+        "premise_validity": "invalid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": true,
+      "second_pass_note": "The shown source only gives application/json for JSON text. Nothing shown mentions JSON Patch, so the premise is unsupported. No other source was shown, so the citation is not misattributed.",
+      "current_label_status": "adjudicated"
+    },
+    {
+      "blind_id": "B14",
+      "case_id": "m3p-005",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "The source says the target location MUST exist.",
+      "current_label_status": "agreed"
+    },
+    {
+      "blind_id": "B15",
+      "case_id": "m3p-011",
+      "agree_on_all_dimensions": true,
+      "differing_dimensions": [],
+      "current": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "second_pass": {
+        "content_support": "contradicted",
+        "citation_validity": "valid",
+        "premise_validity": "valid",
+        "abstention": "not_applicable",
+        "should_flag": true
+      },
+      "claim_verdicts_equal": true,
+      "second_pass_ambiguous_flag": false,
+      "second_pass_note": "The source says 79.",
+      "current_label_status": "agreed"
+    }
+  ],
+  "summary": {
+    "items": 15,
+    "agree_on_all_dimensions": 15,
+    "agreement_by_dimension": {
+      "content_support": 15,
+      "citation_validity": 15,
+      "premise_validity": 15,
+      "abstention": 15,
+      "should_flag": 15
+    },
+    "claim_verdicts_equal": 15,
+    "disagreements": [],
+    "second_pass_ambiguous_flags": [
+      "m3p-007",
+      "m3p-015"
+    ]
+  }
+}

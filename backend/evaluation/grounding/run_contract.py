@@ -36,7 +36,8 @@ INFO_CODES = frozenset({"premise_terms_present", "answer_terms_present"})
 # Findings that mean the run, not the checker's verdict, went wrong.
 RUNNER_ERROR_CODES = frozenset({"grounding_error", "input_too_large"})
 
-REQUIRED_KEYS = ("id", "category", "rule_ids", "question", "retrieved", "shown", "answer", "labels", "contract")
+# "contract" is optional (M3): a case without one is run and checked for determinism but not compared.
+REQUIRED_KEYS = ("id", "category", "rule_ids", "question", "retrieved", "shown", "answer", "labels")
 LABEL_KEYS = ("content_support", "citation_validity", "premise_validity", "abstention", "should_flag", "detectable")
 CONTRACT_KEYS = ("status", "stage", "codes_include", "codes_exclude")
 CATEGORIES = frozenset({
@@ -100,12 +101,13 @@ def validate_cases(cases: Sequence[Dict[str, Any]]) -> List[str]:
         else:
             if case["labels"]["should_flag"] != expected_should_flag(case):
                 problems.append(f"{cid}: should_flag does not match the LABELING.md rule")
-        missing = [k for k in CONTRACT_KEYS if k not in case["contract"]]
-        if missing:
-            problems.append(f"{cid}: contract missing {missing}")
-        elif case["contract"]["status"] not in ("not_checked", "supported", "warning", "rejected") \
-                or case["contract"]["stage"] not in ("pre", "post"):
-            problems.append(f"{cid}: invalid contract status/stage")
+        if "contract" in case:
+            missing = [k for k in CONTRACT_KEYS if k not in case["contract"]]
+            if missing:
+                problems.append(f"{cid}: contract missing {missing}")
+            elif case["contract"]["status"] not in ("not_checked", "supported", "warning", "rejected") \
+                    or case["contract"]["stage"] not in ("pre", "post"):
+                problems.append(f"{cid}: invalid contract status/stage")
         if case.get("needs_decision"):
             problems.append(f"{cid}: needs_decision is still set")
     return problems
@@ -209,23 +211,27 @@ def evaluate_cases(cases: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         first = run_case(case)
         second = run_case(case)
         deterministic = first == second
-        mismatches = compare(case["contract"], first)
+        has_contract = "contract" in case
+        mismatches = compare(case["contract"], first) if has_contract else []
         results.append({
-            "id": case["id"], "category": case["category"], "passed": not mismatches,
+            "id": case["id"], "category": case["category"],
+            "passed": (not mismatches) if has_contract else None,   # None: no contract to compare
             "deterministic": deterministic, "mismatches": mismatches,
             "actual": {"status": first["status"], "stage": first["stage"],
                        "findings": sorted(_term_key(c, t) for c, _s, t, _d in first["findings"]
                                           if c not in INFO_CODES)},
         })
-    failed = [r for r in results if not r["passed"]]
+    failed = [r for r in results if r["passed"] is False]
+    no_contract = [r["id"] for r in results if r["passed"] is None]
     nondeterministic = [r["id"] for r in results if not r["deterministic"]]
     by_category: Dict[str, Dict[str, int]] = {}
     for r in results:
         bucket = by_category.setdefault(r["category"], {"cases": 0, "mismatched": 0})
         bucket["cases"] += 1
-        bucket["mismatched"] += 0 if r["passed"] else 1
+        bucket["mismatched"] += 1 if r["passed"] is False else 0
     return {
-        "cases": len(results), "passed": len(results) - len(failed), "mismatched": len(failed),
+        "cases": len(results), "passed": len(results) - len(failed) - len(no_contract), "mismatched": len(failed),
+        "no_contract": len(no_contract), "no_contract_ids": no_contract,
         "mismatched_ids": [r["id"] for r in failed], "nondeterministic_ids": nondeterministic,
         "by_category": dict(sorted(by_category.items())), "results": results,
     }
@@ -234,7 +240,9 @@ def evaluate_cases(cases: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
 def render_text(report: Dict[str, Any], hash_note: str) -> str:
     lines = [f"Grounding contract run: {report['cases']} cases ({hash_note})", ""]
     for r in report["results"]:
-        if r["passed"]:
+        if r["passed"] is None:
+            lines.append(f"SKIP  {r['id']}  (no contract; run and determinism checked only)")
+        elif r["passed"]:
             lines.append(f"PASS  {r['id']}")
         else:
             lines.append(f"FAIL  {r['id']}  [{r['category']}]")
@@ -242,7 +250,9 @@ def render_text(report: Dict[str, Any], hash_note: str) -> str:
                 lines.append(f"        - {m}")
             lines.append(f"        actual: {r['actual']['status']}/{r['actual']['stage']} "
                          f"{', '.join(r['actual']['findings']) or '(no non-info findings)'}")
-    lines += ["", f"Passed: {report['passed']}/{report['cases']}   Mismatched: {report['mismatched']}"]
+    compared = report["cases"] - report["no_contract"]
+    lines += ["", f"Passed: {report['passed']}/{compared}   Mismatched: {report['mismatched']}"
+              + (f"   Without contract (not compared): {report['no_contract']}" if report["no_contract"] else "")]
     if report["mismatched_ids"]:
         lines.append("Mismatched ids: " + ", ".join(report["mismatched_ids"]))
     lines.append("Determinism (two runs per case, latency excluded): "
