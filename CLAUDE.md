@@ -16,9 +16,7 @@ on a CPU-only laptop with no cloud LLM, paid API or hosted vector database.
 **Stack**
 - Backend: Python 3.12, FastAPI, Pydantic v2, embedded (local-path) Qdrant, a custom Okapi BM25 index,
   Ollama for embeddings (`nomic-embed-text`) and generation (`gemma3:1b`). Optional FastEmbed cross-encoder.
-- Frontend: React 19, TypeScript, Vite, Tailwind 4. Almost everything is in one file, `frontend/src/App.tsx`
-  (about 1,600 lines); grounding UI lives in `frontend/src/components/GroundingBadge.tsx` and
-  `frontend/src/utils/grounding.ts`.
+- Frontend: React 19, TypeScript, Vite, Tailwind 4. Chat and state live in `frontend/src/App.tsx` (about 1,600 lines before 2026-12-22, now about 700 lines plus `components/` (SourceCard, RetrievalInspector, EvaluationDashboard, ReproducibilityInspector, KnowledgeBaseExplorer, GroundingBadge), `types.ts`, `config.ts`, `utils/` (passage, messages, grounding).
 
 **Layout**
 - `backend/app/api/`: routers (`documents`, `retrieval`, `generation`, `rag`, `evaluation`); `app/main.py`.
@@ -84,7 +82,7 @@ on a CPU-only laptop with no cloud LLM, paid API or hosted vector database.
 
 **Planned / not started** (none approved unless stated)
 - Grounding enforcement (B5; decision memo is M7, not approved), ingestion progress reporting and batching, sentence- or structure-aware chunking,
-  repeated benchmark runs with confidence intervals, splitting `App.tsx`, configurable API address, runtime answer-faithfulness evaluation.
+  repeated benchmark runs with confidence intervals, runtime answer-faithfulness evaluation.
 
 **Measured retrieval results** (stored run 2026-12-21, 80 answerable questions, single run, author-written questions, one CPU machine):
 hit rate in top 3 = dense 78.75%, hybrid 83.75%, hybrid+rerank 91.25%; MRR 0.704 / 0.735 / 0.798; average latency 979 / 1,029 / 1,902 ms.
@@ -172,7 +170,7 @@ Files: `backend/evaluation/grounding/`. Nothing here may change checker behaviou
 - `README.md` was refreshed on 2026-12-22 (grounding section, dev-split M4 table, test count 709, `GROUNDING_MODE`, project structure). Keep its test count and grounding numbers in sync when they change.
 - `grounding.py` module docstring still says "Stage A: pure functions, not yet wired into the app"; it is wired in via `grounding_adapter.py`.
 - Activity log: `verify_activity_log` cannot detect deletion of the **last** events (a truncated chain still verifies), the log is not locked for concurrent writers, and every append re-reads the whole file to find the previous hash. There is no external anchor for the chain.
-- The frontend hard-codes `http://localhost:8000` in many places; chat history lives in browser `localStorage`.
+- The frontend defaults to `http://localhost:8000` (override with `VITE_API_BASE` at build time, see `frontend/src/config.ts`); chat history lives in browser `localStorage`; chat/session state is still concentrated in `App.tsx` (about 700 lines after the 2026-12-22 split).
 - Single process only (embedded Qdrant); no authentication or rate limiting; some error responses include raw exception text; embedding is sequential (about 1 to 1.5 s per chunk on the reference CPU) with no progress UI.
 - Deleting a document while it is being ingested is not synchronised.
 - `backend/.env.example` lists only some settings.

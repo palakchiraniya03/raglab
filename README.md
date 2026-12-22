@@ -605,7 +605,7 @@ RAGLab/
 │   ├── requirements-rerank.txt       optional: enables hybrid_rerank
 │   └── .env.example
 ├── frontend/
-│   └── src/
+│   └── src/                          App.tsx (chat and state), components/, types.ts, utils/, config.ts
 ├── docs/
 ├── .gitignore
 ├── CLAUDE.md                         project context for AI coding sessions
@@ -620,7 +620,7 @@ RAGLab/
 
 - **Answer quality is not measured well.** The dashboard checks for expected keywords, not faithfulness. A term-presence grounding check runs on every answer (see above) but it does not verify truth or entailment, and there is no hallucination metric or evaluation on real model answers. The 1B generation model is small; refusal depends on retrieval returning nothing and on the model following instructions (9 of 12 unanswerable benchmark questions still retrieved context).
 - **Benchmark scope.** One run, two document types, author-written questions (see the caveats above). Retrieval metrics only.
-- **Single process, local use.** Embedded Qdrant allows one process, and the BM25 index lives in memory. There is no authentication or rate limiting; CORS allows only localhost origins. Several error responses include raw exception text. The frontend expects the backend at `http://localhost:8000`.
+- **Single process, local use.** Embedded Qdrant allows one process, and the BM25 index lives in memory. There is no authentication or rate limiting; CORS allows only localhost origins. Several error responses include raw exception text. The frontend expects the backend at `http://localhost:8000` unless `VITE_API_BASE` is set at build time (for example in `frontend/.env.local`).
 - **Ingestion.** Embedding is sequential, about 1-1.5 seconds per chunk on the reference CPU (from the ingestion logs of the benchmark documents), and the interface shows no progress. Chunking is by characters, not by sentences or headings. Scanned PDFs are not OCR'd. Uploading a changed version of a file creates a new document (documents are identified by content hash; there is no update operation). Text files that are not valid UTF-8 are decoded with undecodable bytes dropped.
 - **Deleting a document during its own ingestion** is not synchronised.
 
@@ -630,7 +630,7 @@ RAGLab/
 - Ingestion progress reporting and batching.
 - Sentence- or structure-aware chunking, measured against the current chunker.
 - Repeated benchmark runs with confidence intervals, and more document types.
-- Splitting the single-file frontend into components and making the API address configurable.
+- Further frontend work: state management is still concentrated in `App.tsx`, and chat history lives in browser `localStorage`.
 
 ---
 
